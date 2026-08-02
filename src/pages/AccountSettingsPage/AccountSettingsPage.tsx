@@ -191,7 +191,7 @@ export const AccountSettingsPage: React.FC = () => {
     }
   };
 
-  /** 修改密码：先校验旧密码，再 PATCH 新密码 */
+  /** 修改密码：旧密码只发送到受保护的认证接口进行校验。 */
   const handleChangePassword = async () => {
     setPwdMsg(null);
 
@@ -214,33 +214,14 @@ export const AccountSettingsPage: React.FC = () => {
 
     setIsChangingPassword(true);
     try {
-      // 1. 校验旧密码
-      const checkResp = await fetch(apiUrl(`/users/${userId}`));
-      if (!checkResp.ok) {
-        setPwdMsg({ type: 'error', text: '获取用户信息失败' });
-        setIsChangingPassword(false);
-        return;
-      }
-      const user = await checkResp.json();
-      if (user.password !== oldPassword) {
-        setPwdMsg({ type: 'error', text: '旧密码错误' });
-        setIsChangingPassword(false);
-        return;
-      }
-      if (user.password === newPassword) {
-        setPwdMsg({ type: 'error', text: '新密码不能与旧密码相同' });
-        setIsChangingPassword(false);
-        return;
-      }
-
-      // 2. 提交新密码
-      const patchResp = await fetch(apiUrl(`/users/${userId}`), {
+      const patchResp = await fetch(apiUrl('/auth/password'), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: newPassword }),
+        body: JSON.stringify({ oldPassword, newPassword }),
       });
       if (!patchResp.ok) {
-        setPwdMsg({ type: 'error', text: '密码修改失败，请稍后重试' });
+        const payload = await patchResp.json().catch(() => ({}));
+        setPwdMsg({ type: 'error', text: payload.error || '密码修改失败，请稍后重试' });
       } else {
         setPwdMsg({ type: 'success', text: '密码修改成功' });
         setOldPassword('');

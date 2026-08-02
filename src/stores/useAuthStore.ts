@@ -6,8 +6,11 @@ export interface UserAccount {
   id?: number;
   username: string;
   email: string;
-  password: string;
   avatar?: string;
+}
+
+interface SessionResponse {
+  user: UserAccount;
 }
 
 export const AVATAR_PRESETS = ['🐼', '🦊', '🐯', '🦁', '🐸', '🐙', '🦋', '🌸', '🌲', '⛰️', '🏔️', '🌊', '☀️', '🌙', '⭐', '🔥'];
@@ -37,22 +40,14 @@ export const useAuthStore = create<AuthState>()(
 
       login: async (usernameOrEmail, password) => {
         try {
-          let resp = await fetch(apiUrl(`/users?username=${encodeURIComponent(usernameOrEmail)}`));
-          let users: UserAccount[] = await resp.json();
-
-          if (users.length === 0) {
-            resp = await fetch(apiUrl(`/users?email=${encodeURIComponent(usernameOrEmail)}`));
-            users = await resp.json();
-          }
-
-          if (users.length === 0) {
-            return '用户不存在，请先注册';
-          }
-
-          const user = users[0];
-          if (user.password !== password) {
-            return '密码错误';
-          }
+          const resp = await fetch(apiUrl('/auth/login'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identity: usernameOrEmail, password }),
+          });
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) return payload.error || '登录失败，请稍后重试';
+          const user = (payload as SessionResponse).user;
 
           set({
             isLoggedIn: true,
@@ -69,25 +64,15 @@ export const useAuthStore = create<AuthState>()(
 
       register: async (username, email, password) => {
         try {
-          let resp = await fetch(apiUrl(`/users?username=${encodeURIComponent(username)}`));
-          let users: UserAccount[] = await resp.json();
-          if (users.length > 0) {
-            return '用户名已被注册';
-          }
-
-          resp = await fetch(apiUrl(`/users?email=${encodeURIComponent(email)}`));
-          users = await resp.json();
-          if (users.length > 0) {
-            return '该邮箱已被注册';
-          }
-
           const defaultAvatar = AVATAR_PRESETS[Math.floor(Math.random() * AVATAR_PRESETS.length)];
-          resp = await fetch(apiUrl('/users'), {
+          const resp = await fetch(apiUrl('/auth/register'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, email, password, avatar: defaultAvatar }),
           });
-          const newUser: UserAccount = await resp.json();
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) return payload.error || '注册失败，请稍后重试';
+          const newUser = (payload as SessionResponse).user;
 
           set({
             isLoggedIn: true,
@@ -107,7 +92,7 @@ export const useAuthStore = create<AuthState>()(
         if (!userId) return '未登录';
 
         try {
-          const resp = await fetch(apiUrl(`/users/${userId}`), {
+          const resp = await fetch(apiUrl('/auth/profile'), {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
@@ -115,7 +100,8 @@ export const useAuthStore = create<AuthState>()(
           if (!resp.ok) {
             return '保存失败';
           }
-          const updated: UserAccount = await resp.json();
+          const payload: SessionResponse = await resp.json();
+          const updated = payload.user;
           set({
             currentUser: updated.username,
             avatar: updated.avatar || get().avatar,
@@ -130,9 +116,14 @@ export const useAuthStore = create<AuthState>()(
         const userId = get().userId;
         if (!userId) return;
         try {
-          const resp = await fetch(apiUrl(`/users/${userId}`), { signal });
+          const resp = await fetch(apiUrl('/auth/me'), { signal });
+          if (resp.status === 401) {
+            set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null });
+            return;
+          }
           if (!resp.ok || signal?.aborted) return;
-          const user: UserAccount = await resp.json();
+          const payload: SessionResponse = await resp.json();
+          const user = payload.user;
           // 更新本地状态（头像、用户名、邮箱），保持登录状态不变
           set({
             currentUser: user.username,
@@ -146,7 +137,10 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      logout: () => set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null }),
+      logout: () => {
+        void fetch(apiUrl('/auth/logout'), { method: 'POST' }).catch(() => undefined);
+        set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null });
+      },
     }),
     {
       name: 'travel-auth-session',
