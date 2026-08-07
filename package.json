@@ -9,7 +9,10 @@
     "dev:server": "node server/index.cjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "start": "node server/index.cjs"
+    "start": "node server/index.cjs",
+    "data:audit": "node server/scripts/audit-data-quality.mjs",
+    "data:enrich": "node server/scripts/enrich-open-data.mjs",
+    "data:repair-cities": "node server/scripts/repair-city-coordinates.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

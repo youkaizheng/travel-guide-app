@@ -11,6 +11,13 @@ import { VisitorPhotoSection } from '../../components/VisitorPhotoSection';
 
 const platformColors: Record<string, string> = { xiaohongshu: '#FF2442', douyin: '#000000', dianping: '#FF6633' };
 const platformNames: Record<string, string> = { xiaohongshu: '小红书', douyin: '抖音', dianping: '大众点评' };
+const dataSourceNames: Record<string, string> = {
+  openstreetmap: 'OpenStreetMap',
+  wikidata: 'Wikidata',
+  'wikimedia-commons': 'Wikimedia Commons',
+  editorial: '站内编辑',
+  community: '游客贡献',
+};
 
 export const PoiDetailPage: React.FC = () => {
   const { poiId } = useParams<{ poiId: string }>();
@@ -187,10 +194,10 @@ export const PoiDetailPage: React.FC = () => {
         {/* Visitor uploaded spot photos */}
         <VisitorPhotoSection poi={poi} />
 
-        {/* Platform Tags */}
+        {/* Recommendation tags */}
         {poi.platformTags && poi.platformTags.length > 0 && (
           <div>
-            <h3 className="font-bold text-text-primary mb-2">平台推荐</h3>
+            <h3 className="font-bold text-text-primary mb-2">推荐标签</h3>
             <div className="flex gap-2 flex-wrap">
               {poi.platformTags.map((tag) => (
                 <span key={tag} className="px-3 py-1.5 rounded-full text-sm text-white bg-gradient-to-r from-primary to-secondary">
@@ -201,12 +208,28 @@ export const PoiDetailPage: React.FC = () => {
           </div>
         )}
 
+        {/* Data provenance */}
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <h3 className="font-bold text-text-primary mb-2">数据说明</h3>
+          <div className="text-xs text-text-muted space-y-1.5">
+            <p>
+              来源：{poi.sourceRefs?.map((source) => dataSourceNames[source.sourceId] || source.sourceId).join('、') || poi.dataSources?.join('、') || '站内编辑'}
+            </p>
+            <p>
+              价格：{poi.priceStatus === 'unknown' ? '暂未核实' :
+                poi.priceStatus === 'estimated' ? '行程规划估算' :
+                poi.priceStatus === 'live' ? '实时参考' : '参考价格，出行前请再次确认'}
+            </p>
+            {poi.imageStatus === 'placeholder' && <p>图片：当前为地点专属占位图，等待可信实景图或游客上传。</p>}
+          </div>
+        </div>
+
         {/* Reviews */}
-        {poi.reviews && poi.reviews.length > 0 && (
+        {poi.reviews && poi.reviews.some((review) => !review.isSynthetic) && (
           <div>
             <h3 className="font-bold text-text-primary mb-3">平台评价</h3>
             <div className="space-y-3">
-              {poi.reviews.map((review) => (
+              {poi.reviews.filter((review) => !review.isSynthetic).map((review) => (
                 <div key={review.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xl">
                   <div className="flex items-center gap-2 mb-2">
                     <img src={review.avatar} alt={review.author} className="w-8 h-8 rounded-full" />

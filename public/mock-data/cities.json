@@ -1,22 +1,5992 @@
-[
-  {"id":"beijing","name":"北京","pinyin":"beijing","province":"北京市","region":"north","tags":["历史古迹","皇家园林","胡同文化"],"imageUrl":"https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800&q=80","description":"千年古都，故宫长城，胡同深处的京味儿生活","recommendedDays":4,"bestSeason":"春秋两季","latitude":39.9042,"longitude":116.4074},
-  {"id":"shanghai","name":"上海","pinyin":"shanghai","province":"上海市","region":"east","tags":["摩登都市","外滩夜景","海派文化"],"imageUrl":"https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800&q=80","description":"东方巴黎，外滩万国建筑群与陆家嘴摩天大楼交相辉映","recommendedDays":3,"bestSeason":"春秋两季","latitude":31.2304,"longitude":121.4737},
-  {"id":"chengdu","name":"成都","pinyin":"chengdu","province":"四川省","region":"southwest","tags":["美食天堂","熊猫基地","慢生活"],"imageUrl":"https://images.unsplash.com/photo-1584464491033-06628f3a6b7b?w=800&q=80","description":"天府之国，火锅串串，大熊猫的故乡","recommendedDays":3,"bestSeason":"春秋两季","latitude":30.5728,"longitude":104.0668},
-  {"id":"xian","name":"西安","pinyin":"xian","province":"陕西省","region":"northwest","tags":["兵马俑","古城墙","面食王国"],"imageUrl":"https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800&q=80","description":"十三朝古都，兵马俑震撼世界，回民街美食飘香","recommendedDays":3,"bestSeason":"春秋两季","latitude":34.3416,"longitude":108.9398},
-  {"id":"hangzhou","name":"杭州","pinyin":"hangzhou","province":"浙江省","region":"east","tags":["西湖美景","江南水乡","茶文化"],"imageUrl":"https://images.unsplash.com/photo-1568315566-319721209719?w=800&q=80","description":"上有天堂下有苏杭，西湖十景美如画","recommendedDays":3,"bestSeason":"春秋两季","latitude":30.2741,"longitude":120.1551},
-  {"id":"chongqing","name":"重庆","pinyin":"chongqing","province":"重庆市","region":"southwest","tags":["山城夜景","火锅","8D魔幻"],"imageUrl":"https://images.unsplash.com/photo-1540202404-a6711389d35f?w=800&q=80","description":"8D魔幻山城，洪崖洞夜景，火锅热辣滚烫","recommendedDays":3,"bestSeason":"春秋两季","latitude":29.5628,"longitude":106.5528},
-  {"id":"xiamen","name":"厦门","pinyin":"xiamen","province":"福建省","region":"south","tags":["鼓浪屿","海滨度假","文艺小资"],"imageUrl":"https://images.unsplash.com/photo-1565354785692-93a668417c3d?w=800&q=80","description":"海上花园，鼓浪屿琴声悠扬，环岛路海风拂面","recommendedDays":3,"bestSeason":"四季皆宜","latitude":24.4798,"longitude":118.0894},
-  {"id":"dali","name":"大理","pinyin":"dali","province":"云南省","region":"southwest","tags":["苍山洱海","古城","风花雪月"],"imageUrl":"https://images.unsplash.com/photo-1528164344705-47542687000d?w=800&q=80","description":"风花雪月，苍山洱海，白族风情，治愈系旅行目的地","recommendedDays":3,"bestSeason":"四季皆宜","latitude":25.6065,"longitude":100.2676},
-  {"id":"guilin","name":"桂林","pinyin":"guilin","province":"广西壮族自治区","region":"south","tags":["漓江山水","喀斯特地貌","田园风光"],"imageUrl":"https://images.unsplash.com/photo-1531151665216-d82a6e732a54?w=800&q=80","description":"桂林山水甲天下，漓江竹筏，山水画卷","recommendedDays":3,"bestSeason":"4-10月","latitude":25.2741,"longitude":110.2993},
-  {"id":"sanya","name":"三亚","pinyin":"sanya","province":"海南省","region":"south","tags":["热带海滩","度假酒店","潜水"],"imageUrl":"https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800&q=80","description":"东方夏威夷，椰林树影，水清沙白","recommendedDays":4,"bestSeason":"10月-次年3月","latitude":18.2528,"longitude":109.512},
-  {"id":"nanjing","name":"南京","pinyin":"nanjing","province":"江苏省","region":"east","tags":["六朝古都","中山陵","秦淮河"],"imageUrl":"https://images.unsplash.com/photo-1585123334904-845d60e97b29?w=800&q=80","description":"六朝金粉地，金陵帝王州，秦淮河畔桨声灯影","recommendedDays":3,"bestSeason":"春秋两季","latitude":32.0603,"longitude":118.7969},
-  {"id":"suzhou","name":"苏州","pinyin":"suzhou","province":"江苏省","region":"east","tags":["园林之城","江南水乡","丝绸文化"],"imageUrl":"https://images.unsplash.com/photo-1548013146-72479768bada?w=800&q=80","description":"园林甲天下，小桥流水人家，吴侬软语","recommendedDays":2,"bestSeason":"春秋两季","latitude":31.2989,"longitude":120.5853},
-  {"id":"qingdao","name":"青岛","pinyin":"qingdao","province":"山东省","region":"east","tags":["海滨城市","啤酒之城","德式建筑"],"imageUrl":"https://images.unsplash.com/photo-1566326433602-98e2b0b50003?w=800&q=80","description":"红瓦绿树碧海蓝天，啤酒飘香，欧式风情","recommendedDays":3,"bestSeason":"6-9月","latitude":36.0671,"longitude":120.3826},
-  {"id":"zhangjiajie","name":"张家界","pinyin":"zhangjiajie","province":"湖南省","region":"south","tags":["奇峰异石","玻璃栈道","阿凡达取景地"],"imageUrl":"https://images.unsplash.com/photo-1516900557549-41557d405adf?w=800&q=80","description":"奇峰三千，秀水八百，阿凡达悬浮山原型","recommendedDays":3,"bestSeason":"4-10月","latitude":29.1171,"longitude":110.4792},
-  {"id":"lijiang","name":"丽江","pinyin":"lijiang","province":"云南省","region":"southwest","tags":["古城","玉龙雪山","纳西文化"],"imageUrl":"https://images.unsplash.com/photo-1528164344705-47542687000d?w=800&q=80","description":"高原姑苏，纳西古韵，玉龙雪山下的小城故事","recommendedDays":3,"bestSeason":"四季皆宜","latitude":26.8721,"longitude":100.2326},
-  {"id":"huangshan","name":"黄山","pinyin":"huangshan","province":"安徽省","region":"east","tags":["奇松怪石","云海日出","温泉"],"imageUrl":"https://images.unsplash.com/photo-1588392382834-a891154bca4d?w=800&q=80","description":"五岳归来不看山，黄山归来不看岳","recommendedDays":2,"bestSeason":"四季皆宜","latitude":29.7147,"longitude":118.3375},
-  {"id":"wuhan","name":"武汉","pinyin":"wuhan","province":"湖北省","region":"south","tags":["长江大桥","樱花","过早文化"],"imageUrl":"https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=800&q=80","description":"九省通衢，樱花烂漫，过早美食一天不重样","recommendedDays":3,"bestSeason":"春秋两季","latitude":30.5928,"longitude":114.3055},
-  {"id":"harbin","name":"哈尔滨","pinyin":"haerbin","province":"黑龙江省","region":"northeast","tags":["冰雪大世界","俄式风情","滑雪"],"imageUrl":"https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800&q=80","description":"东方莫斯科，冰雪童话世界，俄式浪漫","recommendedDays":3,"bestSeason":"12月-次年2月","latitude":45.8038,"longitude":126.535},
-  {"id":"guangzhou","name":"广州","pinyin":"guangzhou","province":"广东省","region":"south","tags":["粤菜美食","岭南文化","购物天堂"],"imageUrl":"https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=800&q=80","description":"食在广州，岭南花城，传统与现代交融","recommendedDays":3,"bestSeason":"10月-次年3月","latitude":23.1291,"longitude":113.2644},
-  {"id":"shenzhen","name":"深圳","pinyin":"shenzhen","province":"广东省","region":"south","tags":["科技之都","主题公园","海滨新城"],"imageUrl":"https://images.unsplash.com/photo-1598255288728-59b92472d362?w=800&q=80","description":"创新之城，从渔村到国际都市的奇迹","recommendedDays":2,"bestSeason":"10月-次年4月","latitude":22.5431,"longitude":114.0579}
+﻿[
+    {
+        "id":  "beijing",
+        "name":  "北京",
+        "pinyin":  "beijing",
+        "province":  "北京市",
+        "region":  "north",
+        "tags":  [
+                     "历史古迹",
+                     "皇家园林",
+                     "胡同文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Forbidden_City_Beijing_Shenwumen_Gate.JPG/1280px-Forbidden_City_Beijing_Shenwumen_Gate.JPG",
+        "description":  "千年古都，故宫长城，胡同深处的京味儿生活",
+        "recommendedDays":  4,
+        "bestSeason":  "春秋两季",
+        "latitude":  39.9042,
+        "longitude":  116.4074,
+        "imageAttribution":  "Wikimedia Commons · 故宫博物院"
+    },
+    {
+        "id":  "shanghai",
+        "name":  "上海",
+        "pinyin":  "shanghai",
+        "province":  "上海市",
+        "region":  "east",
+        "tags":  [
+                     "摩登都市",
+                     "外滩夜景",
+                     "海派文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/A_picture_from_China_every_day_101.jpg/1280px-A_picture_from_China_every_day_101.jpg",
+        "description":  "东方巴黎，外滩万国建筑群与陆家嘴摩天大楼交相辉映",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  31.2304,
+        "longitude":  121.4737,
+        "imageAttribution":  "Wikimedia Commons · 外滩"
+    },
+    {
+        "id":  "chengdu",
+        "name":  "成都",
+        "pinyin":  "chengdu",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "美食天堂",
+                     "熊猫基地",
+                     "慢生活"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Chengdu_Research_Base_Eingang.jpg/1280px-Chengdu_Research_Base_Eingang.jpg",
+        "description":  "天府之国，火锅串串，大熊猫的故乡",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  30.5728,
+        "longitude":  104.0668,
+        "imageAttribution":  "Wikimedia Commons · 成都大熊猫繁育研究基地"
+    },
+    {
+        "id":  "xian",
+        "name":  "西安",
+        "pinyin":  "xian",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "兵马俑",
+                     "古城墙",
+                     "面食王国"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/51714-Terracota-Army.jpg/1280px-51714-Terracota-Army.jpg",
+        "description":  "十三朝古都，兵马俑震撼世界，回民街美食飘香",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  34.3416,
+        "longitude":  108.9398,
+        "imageAttribution":  "Wikimedia Commons · 秦始皇兵马俑博物馆"
+    },
+    {
+        "id":  "hangzhou",
+        "name":  "杭州",
+        "pinyin":  "hangzhou",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "西湖美景",
+                     "江南水乡",
+                     "茶文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/West_Lake%2C_Hangzhou_2025.jpg/1280px-West_Lake%2C_Hangzhou_2025.jpg",
+        "description":  "上有天堂下有苏杭，西湖十景美如画",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  30.2741,
+        "longitude":  120.1551,
+        "imageAttribution":  "Wikimedia Commons · 西湖"
+    },
+    {
+        "id":  "chongqing",
+        "name":  "重庆",
+        "pinyin":  "chongqing",
+        "province":  "重庆市",
+        "region":  "southwest",
+        "tags":  [
+                     "山城夜景",
+                     "火锅",
+                     "8D魔幻"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/202308_Hongya_Cave_at_night_from_Qiansimen_Bridge.jpg/1280px-202308_Hongya_Cave_at_night_from_Qiansimen_Bridge.jpg",
+        "description":  "8D魔幻山城，洪崖洞夜景，火锅热辣滚烫",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  29.5628,
+        "longitude":  106.5528,
+        "imageAttribution":  "Wikimedia Commons · 洪崖洞"
+    },
+    {
+        "id":  "xiamen",
+        "name":  "厦门",
+        "pinyin":  "xiamen",
+        "province":  "福建省",
+        "region":  "south",
+        "tags":  [
+                     "鼓浪屿",
+                     "海滨度假",
+                     "文艺小资"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/%E9%BC%93%E6%B5%AA%E5%B1%BF_-_panoramio.jpg/1280px-%E9%BC%93%E6%B5%AA%E5%B1%BF_-_panoramio.jpg",
+        "description":  "海上花园，鼓浪屿琴声悠扬，环岛路海风拂面",
+        "recommendedDays":  3,
+        "bestSeason":  "四季皆宜",
+        "latitude":  24.4798,
+        "longitude":  118.0894,
+        "imageAttribution":  "Wikimedia Commons · 鼓浪屿"
+    },
+    {
+        "id":  "dali",
+        "name":  "大理",
+        "pinyin":  "dali",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "苍山洱海",
+                     "古城",
+                     "风花雪月"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/%E5%A4%A7%E7%90%86%E5%8F%A4%E5%9F%8E%E5%8D%97%E9%97%A8-2064560.jpg/1280px-%E5%A4%A7%E7%90%86%E5%8F%A4%E5%9F%8E%E5%8D%97%E9%97%A8-2064560.jpg",
+        "description":  "风花雪月，苍山洱海，白族风情，治愈系旅行目的地",
+        "recommendedDays":  3,
+        "bestSeason":  "四季皆宜",
+        "latitude":  25.6065,
+        "longitude":  100.2676,
+        "imageAttribution":  "Wikimedia Commons · 大理古城"
+    },
+    {
+        "id":  "guilin",
+        "name":  "桂林",
+        "pinyin":  "guilin",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "漓江山水",
+                     "喀斯特地貌",
+                     "田园风光"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/%E6%BC%93%E6%B1%9F%E5%B1%B1%E6%B0%B4.jpg/1280px-%E6%BC%93%E6%B1%9F%E5%B1%B1%E6%B0%B4.jpg",
+        "description":  "桂林山水甲天下，漓江竹筏，山水画卷",
+        "recommendedDays":  3,
+        "bestSeason":  "4-10月",
+        "latitude":  25.2741,
+        "longitude":  110.2993,
+        "imageAttribution":  "Wikimedia Commons · 漓江"
+    },
+    {
+        "id":  "sanya",
+        "name":  "三亚",
+        "pinyin":  "sanya",
+        "province":  "海南省",
+        "region":  "south",
+        "tags":  [
+                     "热带海滩",
+                     "度假酒店",
+                     "潜水"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/%E4%BA%9A%E9%BE%99%E6%B9%BE.JPG/1280px-%E4%BA%9A%E9%BE%99%E6%B9%BE.JPG",
+        "description":  "东方夏威夷，椰林树影，水清沙白",
+        "recommendedDays":  4,
+        "bestSeason":  "10月-次年3月",
+        "latitude":  18.2528,
+        "longitude":  109.512,
+        "imageAttribution":  "Wikimedia Commons · 亚龙湾"
+    },
+    {
+        "id":  "nanjing",
+        "name":  "南京",
+        "pinyin":  "nanjing",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "六朝古都",
+                     "中山陵",
+                     "秦淮河"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Hall_of_Sun_Yat-sen_Mausoleum.jpg/1280px-Hall_of_Sun_Yat-sen_Mausoleum.jpg",
+        "description":  "六朝金粉地，金陵帝王州，秦淮河畔桨声灯影",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  32.0603,
+        "longitude":  118.7969,
+        "imageAttribution":  "Wikimedia Commons · 中山陵"
+    },
+    {
+        "id":  "suzhou",
+        "name":  "苏州",
+        "pinyin":  "suzhou",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "园林之城",
+                     "江南水乡",
+                     "丝绸文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Humble_Administrator%27s_Garden_Suzhou_November_2017_008.jpg/1280px-Humble_Administrator%27s_Garden_Suzhou_November_2017_008.jpg",
+        "description":  "园林甲天下，小桥流水人家，吴侬软语",
+        "recommendedDays":  2,
+        "bestSeason":  "春秋两季",
+        "latitude":  31.2989,
+        "longitude":  120.5853,
+        "imageAttribution":  "Wikimedia Commons · 拙政园"
+    },
+    {
+        "id":  "qingdao",
+        "name":  "青岛",
+        "pinyin":  "qingdao",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "海滨城市",
+                     "啤酒之城",
+                     "德式建筑"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/%E9%9D%92%E5%B2%9B%E5%85%AB%E5%A4%A7%E5%85%B3%E8%8A%B1%E7%9F%B3%E6%A5%BC.jpg/1280px-%E9%9D%92%E5%B2%9B%E5%85%AB%E5%A4%A7%E5%85%B3%E8%8A%B1%E7%9F%B3%E6%A5%BC.jpg",
+        "description":  "红瓦绿树碧海蓝天，啤酒飘香，欧式风情",
+        "recommendedDays":  3,
+        "bestSeason":  "6-9月",
+        "latitude":  36.0671,
+        "longitude":  120.3826,
+        "imageAttribution":  "Wikimedia Commons · 八大关"
+    },
+    {
+        "id":  "zhangjiajie",
+        "name":  "张家界",
+        "pinyin":  "zhangjiajie",
+        "province":  "湖南省",
+        "region":  "south",
+        "tags":  [
+                     "奇峰异石",
+                     "玻璃栈道",
+                     "阿凡达取景地"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg/1280px-1_tianzishan_wulingyuan_zhangjiajie_2012.jpg",
+        "description":  "奇峰三千，秀水八百，阿凡达悬浮山原型",
+        "recommendedDays":  3,
+        "bestSeason":  "4-10月",
+        "latitude":  29.1171,
+        "longitude":  110.4792,
+        "imageAttribution":  "Wikimedia Commons · 张家界国家森林公园"
+    },
+    {
+        "id":  "lijiang",
+        "name":  "丽江",
+        "pinyin":  "lijiang",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "古城",
+                     "玉龙雪山",
+                     "纳西文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/1_lijiang_old_town_2012a.jpg/1280px-1_lijiang_old_town_2012a.jpg",
+        "description":  "高原姑苏，纳西古韵，玉龙雪山下的小城故事",
+        "recommendedDays":  3,
+        "bestSeason":  "四季皆宜",
+        "latitude":  26.8721,
+        "longitude":  100.2326,
+        "imageAttribution":  "Wikimedia Commons · 丽江古城"
+    },
+    {
+        "id":  "huangshan",
+        "name":  "黄山",
+        "pinyin":  "huangshan",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "奇松怪石",
+                     "云海日出",
+                     "温泉"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Huangshan_pic_4.jpg/1280px-Huangshan_pic_4.jpg",
+        "description":  "五岳归来不看山，黄山归来不看岳",
+        "recommendedDays":  2,
+        "bestSeason":  "四季皆宜",
+        "latitude":  29.7147,
+        "longitude":  118.3375,
+        "imageAttribution":  "Wikimedia Commons · 黄山风景区"
+    },
+    {
+        "id":  "wuhan",
+        "name":  "武汉",
+        "pinyin":  "wuhan",
+        "province":  "湖北省",
+        "region":  "south",
+        "tags":  [
+                     "长江大桥",
+                     "樱花",
+                     "过早文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/CN_-_Hubei_-_Wuhan_-_Kranichpagode.jpg/1280px-CN_-_Hubei_-_Wuhan_-_Kranichpagode.jpg",
+        "description":  "九省通衢，樱花烂漫，过早美食一天不重样",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  30.5928,
+        "longitude":  114.3055,
+        "imageAttribution":  "Wikimedia Commons · 黄鹤楼"
+    },
+    {
+        "id":  "harbin",
+        "name":  "哈尔滨",
+        "pinyin":  "haerbin",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪大世界",
+                     "俄式风情",
+                     "滑雪"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Ice_Snow_World.jpg/1280px-Ice_Snow_World.jpg",
+        "description":  "东方莫斯科，冰雪童话世界，俄式浪漫",
+        "recommendedDays":  3,
+        "bestSeason":  "12月-次年2月",
+        "latitude":  45.8038,
+        "longitude":  126.535,
+        "imageAttribution":  "Wikimedia Commons · 冰雪大世界",
+        "aliases":  [
+                        "haerbin"
+                    ]
+    },
+    {
+        "id":  "guangzhou",
+        "name":  "广州",
+        "pinyin":  "guangzhou",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "粤菜美食",
+                     "岭南文化",
+                     "购物天堂"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Canton_Tower_2013.11.15_18-12-45.jpg/1280px-Canton_Tower_2013.11.15_18-12-45.jpg",
+        "description":  "食在广州，岭南花城，传统与现代交融",
+        "recommendedDays":  3,
+        "bestSeason":  "10月-次年3月",
+        "latitude":  23.1291,
+        "longitude":  113.2644,
+        "imageAttribution":  "Wikimedia Commons · 广州塔"
+    },
+    {
+        "id":  "shenzhen",
+        "name":  "深圳",
+        "pinyin":  "shenzhen",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "科技之都",
+                     "主题公园",
+                     "海滨新城"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/%E6%B7%B1%E5%9C%B3%E5%A4%A7%E6%A2%85%E6%B2%99.jpg/1280px-%E6%B7%B1%E5%9C%B3%E5%A4%A7%E6%A2%85%E6%B2%99.jpg",
+        "description":  "创新之城，从渔村到国际都市的奇迹",
+        "recommendedDays":  2,
+        "bestSeason":  "10月-次年4月",
+        "latitude":  22.5431,
+        "longitude":  114.0579,
+        "imageAttribution":  "Wikimedia Commons · 大梅沙海滨公园"
+    },
+    {
+        "id":  "changsha",
+        "name":  "长沙",
+        "pinyin":  "changsha",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "网红城市",
+                     "湘菜美食",
+                     "岳麓书院"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/%E5%B2%B3%E9%BA%93%E5%B1%B1_%E6%A9%98%E5%AD%90%E6%B4%B2.jpg/1280px-%E5%B2%B3%E9%BA%93%E5%B1%B1_%E6%A9%98%E5%AD%90%E6%B4%B2.jpg",
+        "description":  "星城长沙，岳麓山下橘子洲头，网红美食之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春秋两季",
+        "latitude":  28.2282,
+        "longitude":  112.9388,
+        "imageAttribution":  "Wikimedia Commons · 岳麓山"
+    },
+    {
+        "id":  "zhengzhou",
+        "name":  "郑州",
+        "pinyin":  "zhengzhou",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "中原文化",
+                     "少林寺",
+                     "烩面"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Shaolinsi.JPG/1280px-Shaolinsi.JPG",
+        "description":  "中原腹地，华夏文明发源地，交通枢纽之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春秋两季",
+        "latitude":  34.7466,
+        "longitude":  113.6254,
+        "imageAttribution":  "Wikimedia Commons · 少林寺"
+    },
+    {
+        "id":  "jinan",
+        "name":  "济南",
+        "pinyin":  "jinan",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "泉城",
+                     "趵突泉",
+                     "齐鲁文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/%E6%B5%8E%E5%8D%97%E5%A4%A7%E6%98%8E%E6%B9%96%E7%89%8C%E5%8C%BE%E5%A4%9C%E6%99%AF.jpg/1280px-%E6%B5%8E%E5%8D%97%E5%A4%A7%E6%98%8E%E6%B9%96%E7%89%8C%E5%8C%BE%E5%A4%9C%E6%99%AF.jpg",
+        "description":  "泉城济南，七十二名泉，家家泉水户户垂杨",
+        "recommendedDays":  2,
+        "bestSeason":  "春秋两季",
+        "latitude":  36.6512,
+        "longitude":  116.9972,
+        "imageAttribution":  "Wikimedia Commons · 大明湖"
+    },
+    {
+        "id":  "shenyang",
+        "name":  "沈阳",
+        "pinyin":  "shenyang",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "盛京皇宫",
+                     "东北美食",
+                     "工业城市"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/%E6%B2%88%E9%98%B3%E6%95%85%E5%AE%AB%E4%B8%96%E7%95%8C%E6%96%87%E5%8C%96%E9%81%97%E4%BA%A7%E6%A0%87%E5%BF%97.jpg/1280px-%E6%B2%88%E9%98%B3%E6%95%85%E5%AE%AB%E4%B8%96%E7%95%8C%E6%96%87%E5%8C%96%E9%81%97%E4%BA%A7%E6%A0%87%E5%BF%97.jpg",
+        "description":  "盛京古都，东北第一城，工业文明与清文化交汇",
+        "recommendedDays":  2,
+        "bestSeason":  "5-10月",
+        "latitude":  41.8057,
+        "longitude":  123.4315,
+        "imageAttribution":  "Wikimedia Commons · 沈阳故宫"
+    },
+    {
+        "id":  "dalian",
+        "name":  "大连",
+        "pinyin":  "dalian",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "海滨城市",
+                     "广场文化",
+                     "海鲜"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/%E8%80%81%E8%99%8E%E6%BB%A9%E6%B5%B7%E6%B4%8B%E5%85%AC%E5%9B%AD%E6%AD%A3%E9%97%A8.jpg/1280px-%E8%80%81%E8%99%8E%E6%BB%A9%E6%B5%B7%E6%B4%8B%E5%85%AC%E5%9B%AD%E6%AD%A3%E9%97%A8.jpg",
+        "description":  "北方明珠，浪漫海滨，广场与海鲜的完美邂逅",
+        "recommendedDays":  3,
+        "bestSeason":  "5-9月",
+        "latitude":  38.914,
+        "longitude":  121.6147,
+        "imageAttribution":  "Wikimedia Commons · 老虎滩海洋公园"
+    },
+    {
+        "id":  "kunming",
+        "name":  "昆明",
+        "pinyin":  "kunming",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "春城",
+                     "滇池",
+                     "鲜花之城"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/%E8%A5%BF%E5%B1%B1%E8%BF%9C%E7%9C%BA%E6%BB%87%E6%B1%A0.jpg/1280px-%E8%A5%BF%E5%B1%B1%E8%BF%9C%E7%9C%BA%E6%BB%87%E6%B1%A0.jpg",
+        "description":  "春城昆明，四季如春，滇池畔的浪漫花都",
+        "recommendedDays":  3,
+        "bestSeason":  "四季皆宜",
+        "latitude":  25.0389,
+        "longitude":  102.7183,
+        "imageAttribution":  "Wikimedia Commons · 滇池"
+    },
+    {
+        "id":  "guiyang",
+        "name":  "贵阳",
+        "pinyin":  "guiyang",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "避暑之都",
+                     "酸汤鱼",
+                     "甲秀楼"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Jiaxiu_Pavilion%2C_Guiyang.jpg/1280px-Jiaxiu_Pavilion%2C_Guiyang.jpg",
+        "description":  "爽爽贵阳，避暑天堂，酸辣黔味让人欲罢不能",
+        "recommendedDays":  2,
+        "bestSeason":  "5-10月",
+        "latitude":  26.647,
+        "longitude":  106.6302,
+        "imageAttribution":  "Wikimedia Commons · 甲秀楼"
+    },
+    {
+        "id":  "lasa",
+        "name":  "拉萨",
+        "pinyin":  "lasa",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "布达拉宫",
+                     "藏传佛教",
+                     "高原圣城"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Potala_palace23.jpg/1280px-Potala_palace23.jpg",
+        "description":  "日光之城，布达拉宫巍峨壮丽，信仰的力量",
+        "recommendedDays":  4,
+        "bestSeason":  "5-10月",
+        "latitude":  29.652,
+        "longitude":  91.1721,
+        "imageAttribution":  "Wikimedia Commons · 布达拉宫"
+    },
+    {
+        "id":  "lanzhou",
+        "name":  "兰州",
+        "pinyin":  "lanzhou",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "黄河穿城",
+                     "牛肉面",
+                     "丝路重镇"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Lanzhou_Ci%27en_Si_Ta_2013.12.29_10-49-12.jpg/1280px-Lanzhou_Ci%27en_Si_Ta_2013.12.29_10-49-12.jpg",
+        "description":  "黄河之都，一碗牛肉面唤醒整座城的烟火气",
+        "recommendedDays":  2,
+        "bestSeason":  "春秋两季",
+        "latitude":  36.0611,
+        "longitude":  103.8343,
+        "imageAttribution":  "Wikimedia Commons · 白塔山公园"
+    },
+    {
+        "id":  "wulumuqi",
+        "name":  "乌鲁木齐",
+        "pinyin":  "wulumuqi",
+        "province":  "新疆维吾尔自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "西域风情",
+                     "大巴扎",
+                     "天山"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/%E5%A4%A9%E5%B1%B1%E5%A4%A9%E6%B1%A02_-_panoramio.jpg/1280px-%E5%A4%A9%E5%B1%B1%E5%A4%A9%E6%B1%A02_-_panoramio.jpg",
+        "description":  "亚心之都，多元文化交融，天山脚下的西域风情",
+        "recommendedDays":  3,
+        "bestSeason":  "6-9月",
+        "latitude":  43.8256,
+        "longitude":  87.6168,
+        "imageAttribution":  "Wikimedia Commons · 天山天池"
+    },
+    {
+        "id":  "luoyang",
+        "name":  "洛阳",
+        "pinyin":  "luoyang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "牡丹花都",
+                     "龙门石窟",
+                     "十三朝古都"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/27427-Luoyang_%2849067744628%29.jpg/1280px-27427-Luoyang_%2849067744628%29.jpg",
+        "description":  "千年帝都，牡丹花开动京城，石窟艺术瑰宝",
+        "recommendedDays":  3,
+        "bestSeason":  "4-5月",
+        "latitude":  34.6197,
+        "longitude":  112.454,
+        "imageAttribution":  "Wikimedia Commons · 龙门石窟",
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/3246491",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.597Z"
+    },
+    {
+        "id":  "fuzhou",
+        "name":  "福州",
+        "pinyin":  "fuzhou",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "榕城",
+                     "三坊七巷",
+                     "闽菜"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/%E4%B8%9C%E7%99%BE%E4%B8%AD%E5%BF%83A%E9%A6%8610%E6%A5%BC%E7%9E%AD%E6%9C%9B%E5%8F%B0%E8%A5%BF%E4%B8%89%E5%9D%8A%E4%B8%83%E5%B7%B7.jpg/1280px-%E4%B8%9C%E7%99%BE%E4%B8%AD%E5%BF%83A%E9%A6%8610%E6%A5%BC%E7%9E%AD%E6%9C%9B%E5%8F%B0%E8%A5%BF%E4%B8%89%E5%9D%8A%E4%B8%83%E5%B7%B7.jpg",
+        "description":  "有福之州，三坊七巷里藏着半部中国近代史",
+        "recommendedDays":  2,
+        "bestSeason":  "四季皆宜",
+        "latitude":  26.0745,
+        "longitude":  119.2965,
+        "imageAttribution":  "Wikimedia Commons · 三坊七巷"
+    },
+    {
+        "id":  "tianjin",
+        "name":  "天津",
+        "pinyin":  "tianjin",
+        "province":  "天津市",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "北方港口"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/%E5%A4%A9%E6%B4%A5%E4%B9%8B%E7%9C%BC%E5%8C%971.jpg/1280px-%E5%A4%A9%E6%B4%A5%E4%B9%8B%E7%9C%BC%E5%8C%971.jpg",
+        "description":  "中西合璧的渤海明珠城市",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  39.0842,
+        "longitude":  117.2009,
+        "imageAttribution":  "Wikimedia Commons · 天津之眼"
+    },
+    {
+        "id":  "shijiazhuang",
+        "name":  "石家庄",
+        "pinyin":  "shijiazhuang",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "燕赵大地的新兴省会城市",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  38.0428,
+        "longitude":  114.5149,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/3009732",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "tangshan",
+        "name":  "唐山",
+        "pinyin":  "tangshan",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "凤凰涅槃的渤海明珠工业之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  39.6309,
+        "longitude":  118.1802
+    },
+    {
+        "id":  "qinhuangdao",
+        "name":  "秦皇岛",
+        "pinyin":  "qinhuangdao",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "天下第一关的山海之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  39.9354,
+        "longitude":  119.5977,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2989562",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "handan",
+        "name":  "邯郸",
+        "pinyin":  "handan",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "成语之都赵文化的历史名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.6257,
+        "longitude":  114.5391
+    },
+    {
+        "id":  "xingtai",
+        "name":  "邢台",
+        "pinyin":  "xingtai",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "邢襄之地泉城之乡的古韵之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  38.6005,
+        "longitude":  112.6149
+    },
+    {
+        "id":  "baoding",
+        "name":  "保定",
+        "pinyin":  "baoding",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "京畿重地直隶总督署的历史名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  38.8739,
+        "longitude":  115.4646
+    },
+    {
+        "id":  "zhangjiakou",
+        "name":  "张家口",
+        "pinyin":  "zhangjiakou",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "冬奥之城坝上草原的塞外明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  40.7675,
+        "longitude":  114.8866
+    },
+    {
+        "id":  "chengde",
+        "name":  "承德",
+        "pinyin":  "chengde",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "避暑山庄外八庙的皇家园林之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  40.952,
+        "longitude":  117.9634,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2989561",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "cangzhou",
+        "name":  "沧州",
+        "pinyin":  "cangzhou",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "铁狮子之乡武术之城的渤海之滨",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  38.9887,
+        "longitude":  115.2217
+    },
+    {
+        "id":  "langfang",
+        "name":  "廊坊",
+        "pinyin":  "langfang",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "京津走廊上的宜居花园之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  39.6115,
+        "longitude":  112.8627
+    },
+    {
+        "id":  "hengshui",
+        "name":  "衡水",
+        "pinyin":  "hengshui",
+        "province":  "河北省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "长城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "衡水湖畔的教育名城生态之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  37.7305,
+        "longitude":  112.6341
+    },
+    {
+        "id":  "taiyuan",
+        "name":  "太原",
+        "pinyin":  "taiyuan",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "龙城太原三晋文化的核心之地",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  37.8706,
+        "longitude":  112.5489,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "node/273217367",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "datong",
+        "name":  "大同",
+        "pinyin":  "datong",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "煤都大同云冈石窟的塞外古都",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  40.0768,
+        "longitude":  113.3001,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/3008552",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "shuozhou",
+        "name":  "朔州",
+        "pinyin":  "shuozhou",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "马邑古地门神故里的雁门之外",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.7452,
+        "longitude":  112.5703
+    },
+    {
+        "id":  "xinzhou",
+        "name":  "忻州",
+        "pinyin":  "xinzhou",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "忻口古城五台山脚的文化名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  35.9767,
+        "longitude":  111.3443
+    },
+    {
+        "id":  "yangquan",
+        "name":  "阳泉",
+        "pinyin":  "yangquan",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "中共第一城百团大战的革命之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  38.4701,
+        "longitude":  112.7287
+    },
+    {
+        "id":  "lvliang",
+        "name":  "吕梁",
+        "pinyin":  "lvliang",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "英雄吕梁汾酒之源的山河之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.7524,
+        "longitude":  112.906
+    },
+    {
+        "id":  "jinzhong",
+        "name":  "晋中",
+        "pinyin":  "jinzhong",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "晋商故里平遥古城的文化之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  39.1083,
+        "longitude":  110.5749
+    },
+    {
+        "id":  "changzhi",
+        "name":  "长治",
+        "pinyin":  "changzhi",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "上党古城太行之巅的神话之乡",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  39.0939,
+        "longitude":  113.3415
+    },
+    {
+        "id":  "jincheng",
+        "name":  "晋城",
+        "pinyin":  "jincheng",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "太行明珠古堡之城的三晋名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  37.2316,
+        "longitude":  111.1708
+    },
+    {
+        "id":  "linfen",
+        "name":  "临汾",
+        "pinyin":  "linfen",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "华人老家尧都平阳的根祖之地",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  39.6995,
+        "longitude":  111.8953
+    },
+    {
+        "id":  "yuncheng",
+        "name":  "运城",
+        "pinyin":  "yuncheng",
+        "province":  "山西省",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "晋商文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "关公故里黄河金三角的河东名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.2416,
+        "longitude":  110.9358
+    },
+    {
+        "id":  "huhehaote",
+        "name":  "呼和浩特",
+        "pinyin":  "huhehaote",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "青色之城草原文化的都会",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  40.8422,
+        "longitude":  111.7491,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2752851",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "baotou",
+        "name":  "包头",
+        "pinyin":  "baotou",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "草原钢城鹿城的独特魅力",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  40.6571,
+        "longitude":  109.8403
+    },
+    {
+        "id":  "wuhai",
+        "name":  "乌海",
+        "pinyin":  "wuhai",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "黄河明珠书法之城乌金之海",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  42.2322,
+        "longitude":  112.164
+    },
+    {
+        "id":  "chifeng",
+        "name":  "赤峰",
+        "pinyin":  "chifeng",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "红山文化发源地的草原明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  42.2571,
+        "longitude":  118.8864
+    },
+    {
+        "id":  "tongliao",
+        "name":  "通辽",
+        "pinyin":  "tongliao",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "科尔沁草原上的蒙古族文化之城",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  42.0707,
+        "longitude":  112.668
+    },
+    {
+        "id":  "eerduosi",
+        "name":  "鄂尔多斯",
+        "pinyin":  "eerduosi",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "天骄圣地成吉思汗的故乡",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  39.6086,
+        "longitude":  109.7812
+    },
+    {
+        "id":  "hulunbeier",
+        "name":  "呼伦贝尔",
+        "pinyin":  "hulunbeier",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "世界四大草原之一的天堂牧场",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  49.2122,
+        "longitude":  119.7653,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/161769",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "bayannaoer",
+        "name":  "巴彦淖尔",
+        "pinyin":  "bayannaoer",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "河套平原上的塞外江南",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  40.9871,
+        "longitude":  113.6416
+    },
+    {
+        "id":  "wulanchabu",
+        "name":  "乌兰察布",
+        "pinyin":  "wulanchabu",
+        "province":  "内蒙古自治区",
+        "region":  "north",
+        "tags":  [
+                     "北方文化",
+                     "历史名城",
+                     "京味文化",
+                     "草原"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "草原云谷薯都之城的避暑胜地",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  40.3563,
+        "longitude":  111.9573
+    },
+    {
+        "id":  "anshan",
+        "name":  "鞍山",
+        "pinyin":  "anshan",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "钢都鞍山千山风景的东北名城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  41.1087,
+        "longitude":  122.9958
+    },
+    {
+        "id":  "fushun",
+        "name":  "抚顺",
+        "pinyin":  "fushun",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "满清故里雷锋精神的工业之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  43.1233,
+        "longitude":  123.9056
+    },
+    {
+        "id":  "benxi",
+        "name":  "本溪",
+        "pinyin":  "benxi",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "枫叶之都水洞奇观的山城之美",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  43.2525,
+        "longitude":  123.7409
+    },
+    {
+        "id":  "dandong",
+        "name":  "丹东",
+        "pinyin":  "dandong",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "边境之城鸭绿江畔的东北明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.1237658,
+        "longitude":  124.3821748,
+        "coordinateSource":  "OpenStreetMap Overpass",
+        "coordinateSourceId":  "node/244078242",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.602Z"
+    },
+    {
+        "id":  "jinzhou",
+        "name":  "锦州",
+        "pinyin":  "jinzhou",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "锦绣之州笔架山下的渤海名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  41.0951,
+        "longitude":  121.127
+    },
+    {
+        "id":  "yingkou",
+        "name":  "营口",
+        "pinyin":  "yingkou",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "渤海明珠鲅鱼圈的海滨之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.666,
+        "longitude":  122.235
+    },
+    {
+        "id":  "fuxin",
+        "name":  "阜新",
+        "pinyin":  "fuxin",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "玛瑙之城温泉之乡的辽西名城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.7173,
+        "longitude":  122.5891
+    },
+    {
+        "id":  "liaoyang",
+        "name":  "辽阳",
+        "pinyin":  "liaoyang",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "东北第一城千年古郡的历史之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.1249,
+        "longitude":  122.3627
+    },
+    {
+        "id":  "panjin",
+        "name":  "盘锦",
+        "pinyin":  "panjin",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "红海滩之都鹤乡之城的湿地明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.2097,
+        "longitude":  122.5434
+    },
+    {
+        "id":  "tieling",
+        "name":  "铁岭",
+        "pinyin":  "tieling",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "小品之乡二人转的东北喜剧之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  42.3484,
+        "longitude":  122.8908
+    },
+    {
+        "id":  "chaoyang",
+        "name":  "朝阳",
+        "pinyin":  "chaoyang",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "化石之城红山文化的发祥地",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  41.2864,
+        "longitude":  122.2695
+    },
+    {
+        "id":  "huludao",
+        "name":  "葫芦岛",
+        "pinyin":  "huludao",
+        "province":  "辽宁省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "重工业"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "关外第一市渤海湾畔的海滨之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和冬季(12-2月)",
+        "latitude":  40.8736,
+        "longitude":  125.1781
+    },
+    {
+        "id":  "changchun",
+        "name":  "长春",
+        "pinyin":  "changchun",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "北国春城汽车之都在此启程",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  43.8171,
+        "longitude":  125.3235,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2763992",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "jilin",
+        "name":  "吉林",
+        "pinyin":  "jilin",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "雾凇之都北国江城的冬日童话",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  43.838,
+        "longitude":  126.5496
+    },
+    {
+        "id":  "siping",
+        "name":  "四平",
+        "pinyin":  "siping",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "英雄城东北亚黄金带的交通枢纽",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  44.4092,
+        "longitude":  125.76
+    },
+    {
+        "id":  "liaoyuan",
+        "name":  "辽源",
+        "pinyin":  "liaoyuan",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "中国袜城琵琶之乡的东北小城",
+        "recommendedDays":  2,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  42.5017,
+        "longitude":  126.24
+    },
+    {
+        "id":  "tonghua",
+        "name":  "通化",
+        "pinyin":  "tonghua",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "葡萄酒城人参之乡的长白明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  42.4707,
+        "longitude":  124.8413
+    },
+    {
+        "id":  "baishan",
+        "name":  "白山",
+        "pinyin":  "baishan",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "长白山下满族发祥地的生态之城",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  45.7752,
+        "longitude":  125.8835
+    },
+    {
+        "id":  "songyuan",
+        "name":  "松原",
+        "pinyin":  "songyuan",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "查干湖畔的鱼米之乡满蒙风情",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  44.0449,
+        "longitude":  126.062
+    },
+    {
+        "id":  "baicheng",
+        "name":  "白城",
+        "pinyin":  "baicheng",
+        "province":  "吉林省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "长白山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "鹤乡白城向海湿地的生态之都",
+        "recommendedDays":  2,
+        "bestSeason":  "冬季(12-2月)和夏季(7-8月)",
+        "latitude":  45.1885,
+        "longitude":  126.4275
+    },
+    {
+        "id":  "qiqihaer",
+        "name":  "齐齐哈尔",
+        "pinyin":  "qiqihaer",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "丹顶鹤故乡的北疆明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  47.3541,
+        "longitude":  123.918
+    },
+    {
+        "id":  "jixi",
+        "name":  "鸡西",
+        "pinyin":  "jixi",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "煤城鸡西兴凯湖畔的北国风光",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  44.72,
+        "longitude":  124.6634
+    },
+    {
+        "id":  "hegang",
+        "name":  "鹤岗",
+        "pinyin":  "hegang",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "界江之城煤炭之乡的北国小城",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  45.0656,
+        "longitude":  125.606
+    },
+    {
+        "id":  "shuangyashan",
+        "name":  "双鸭山",
+        "pinyin":  "shuangyashan",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "北大荒精神的双鸭山之城",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  44.6477,
+        "longitude":  128.3066
+    },
+    {
+        "id":  "daqing",
+        "name":  "大庆",
+        "pinyin":  "daqing",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "铁人精神石油之城的新面貌",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  46.5907,
+        "longitude":  125.104,
+        "coordinateSource":  "OpenStreetMap Overpass",
+        "coordinateSourceId":  "node/244077958",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "yichun",
+        "name":  "伊春",
+        "pinyin":  "yichun",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "林都伊春森林氧吧的绿色之城",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  47.3093,
+        "longitude":  125.7937
+    },
+    {
+        "id":  "jiamusi",
+        "name":  "佳木斯",
+        "pinyin":  "jiamusi",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "华夏东极三江平原的粮仓之城",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  46.4256,
+        "longitude":  126.1175
+    },
+    {
+        "id":  "qitaihe",
+        "name":  "七台河",
+        "pinyin":  "qitaihe",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "奥运冠军之城短道速滑的摇篮",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  47.462,
+        "longitude":  126.3704
+    },
+    {
+        "id":  "mudanjiang",
+        "name":  "牡丹江",
+        "pinyin":  "mudanjiang",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "雪城牡丹江镜泊湖畔的宁静",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  44.552,
+        "longitude":  129.632
+    },
+    {
+        "id":  "heihe",
+        "name":  "黑河",
+        "pinyin":  "heihe",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "中俄之窗界江之城的边境明珠",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  44.8633,
+        "longitude":  125.5215
+    },
+    {
+        "id":  "suihua",
+        "name":  "绥化",
+        "pinyin":  "suihua",
+        "province":  "黑龙江省",
+        "region":  "northeast",
+        "tags":  [
+                     "冰雪世界",
+                     "东北风情",
+                     "温泉",
+                     "冰雪大世界"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "寒地黑土绿色之城的北国粮仓",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(12-2月)",
+        "latitude":  46.0493,
+        "longitude":  125.586
+    },
+    {
+        "id":  "wuxi",
+        "name":  "无锡",
+        "pinyin":  "wuxi",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "太湖明珠江南水乡的温婉之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.4912,
+        "longitude":  120.3119
+    },
+    {
+        "id":  "xuzhou",
+        "name":  "徐州",
+        "pinyin":  "xuzhou",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "楚汉名城兵家必争的彭城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  34.2618,
+        "longitude":  117.1847
+    },
+    {
+        "id":  "changzhou",
+        "name":  "常州",
+        "pinyin":  "changzhou",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "龙城常州近代工业的发祥地",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.8106,
+        "longitude":  119.9741
+    },
+    {
+        "id":  "nantong",
+        "name":  "南通",
+        "pinyin":  "nantong",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "江海明珠近代第一城的传奇",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.0684,
+        "longitude":  120.899
+    },
+    {
+        "id":  "lianyungang",
+        "name":  "连云港",
+        "pinyin":  "lianyungang",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "东海第一胜境的山海港城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  34.5961,
+        "longitude":  119.2216
+    },
+    {
+        "id":  "huaian",
+        "name":  "淮安",
+        "pinyin":  "huaian",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "运河之都总理故乡的淮扬名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.3986,
+        "longitude":  120.3882
+    },
+    {
+        "id":  "yancheng",
+        "name":  "盐城",
+        "pinyin":  "yancheng",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "百鸟天堂丹顶鹤的湿地之都",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.6579,
+        "longitude":  117.6742
+    },
+    {
+        "id":  "yangzhou",
+        "name":  "扬州",
+        "pinyin":  "yangzhou",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "烟花三月下扬州的诗意之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.3932,
+        "longitude":  119.4129
+    },
+    {
+        "id":  "zhenjiang",
+        "name":  "镇江",
+        "pinyin":  "zhenjiang",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "城市山林满城尽带醋香的古城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  34.0505,
+        "longitude":  118.835
+    },
+    {
+        "id":  "taizhou",
+        "name":  "泰州",
+        "pinyin":  "taizhou",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "水城慢生活的祥泰之州",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.4239,
+        "longitude":  116.9854
+    },
+    {
+        "id":  "suqian",
+        "name":  "宿迁",
+        "pinyin":  "suqian",
+        "province":  "江苏省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "水乡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "项王故里酒都花乡的楚风之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.4989,
+        "longitude":  119.3067
+    },
+    {
+        "id":  "ningbo",
+        "name":  "宁波",
+        "pinyin":  "ningbo",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "书藏古今港通天下的甬城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.8683,
+        "longitude":  121.544
+    },
+    {
+        "id":  "wenzhou",
+        "name":  "温州",
+        "pinyin":  "wenzhou",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "敢为人先的民营经济之都",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.0006,
+        "longitude":  120.672
+    },
+    {
+        "id":  "jiaxing",
+        "name":  "嘉兴",
+        "pinyin":  "jiaxing",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "红船启航地的江南水乡名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.7469,
+        "longitude":  120.7555
+    },
+    {
+        "id":  "huzhou",
+        "name":  "湖州",
+        "pinyin":  "huzhou",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "南太湖畔丝绸之府的江南名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.4424,
+        "longitude":  119.8437
+    },
+    {
+        "id":  "shaoxing",
+        "name":  "绍兴",
+        "pinyin":  "shaoxing",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "鲁迅故里乌篷船上的水乡风情",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30,
+        "longitude":  120.5833
+    },
+    {
+        "id":  "jinhua",
+        "name":  "金华",
+        "pinyin":  "jinhua",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "婺州古城火腿之乡的文化之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.0785,
+        "longitude":  119.6494
+    },
+    {
+        "id":  "quzhou",
+        "name":  "衢州",
+        "pinyin":  "quzhou",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "神奇山水南孔圣地的四省通衢",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.5282,
+        "longitude":  119.6816
+    },
+    {
+        "id":  "zhoushan",
+        "name":  "舟山",
+        "pinyin":  "zhoushan",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "千岛之城东海渔场的海上明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.036,
+        "longitude":  122.1069
+    },
+    {
+        "id":  "taizhou2",
+        "name":  "台州",
+        "pinyin":  "taizhou",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "山海之城和合文化的台州味道",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.2586,
+        "longitude":  120.2716
+    },
+    {
+        "id":  "lishui",
+        "name":  "丽水",
+        "pinyin":  "lishui",
+        "province":  "浙江省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "西湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "秀山丽水浙江绿谷的生态之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.1584,
+        "longitude":  121.5982
+    },
+    {
+        "id":  "hefei",
+        "name":  "合肥",
+        "pinyin":  "hefei",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "三国故地包拯故乡的新兴科创之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  31.8206,
+        "longitude":  117.2272
+    },
+    {
+        "id":  "wuhu",
+        "name":  "芜湖",
+        "pinyin":  "wuhu",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "半城山水半城诗的江城芜湖",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  31.3524,
+        "longitude":  118.4326
+    },
+    {
+        "id":  "bengbu",
+        "name":  "蚌埠",
+        "pinyin":  "bengbu",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "禹会诸侯地淮上明珠城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  32.9168,
+        "longitude":  117.3889
+    },
+    {
+        "id":  "huainan",
+        "name":  "淮南",
+        "pinyin":  "huainan",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "煤城淮南豆腐发源地的能源之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  29.8665,
+        "longitude":  118.1101
+    },
+    {
+        "id":  "maanshan",
+        "name":  "马鞍山",
+        "pinyin":  "maanshan",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "钢城诗城李白终老的文化之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  32.5474,
+        "longitude":  117.3751
+    },
+    {
+        "id":  "huaibei",
+        "name":  "淮北",
+        "pinyin":  "huaibei",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "相城淮北运河故道的皖北名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  30.8879,
+        "longitude":  117.791
+    },
+    {
+        "id":  "tongling",
+        "name":  "铜陵",
+        "pinyin":  "tongling",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "中国古铜都青铜文化的长江之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  30.2668,
+        "longitude":  116.9663
+    },
+    {
+        "id":  "anqing",
+        "name":  "安庆",
+        "pinyin":  "anqing",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "黄梅戏之乡皖河之畔的文化名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  30.543,
+        "longitude":  117.0631
+    },
+    {
+        "id":  "chuzhou",
+        "name":  "滁州",
+        "pinyin":  "chuzhou",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "醉翁亭下琅琊山中的皖东名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  31.6355,
+        "longitude":  119.0425
+    },
+    {
+        "id":  "fuyang",
+        "name":  "阜阳",
+        "pinyin":  "fuyang",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "皖北重地管仲故里的颍淮名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  33.324,
+        "longitude":  116.2808
+    },
+    {
+        "id":  "suzhou2",
+        "name":  "宿州",
+        "pinyin":  "suzhou",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "楚汉名城马戏之乡的皖北重镇",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  31.8229,
+        "longitude":  115.9418
+    },
+    {
+        "id":  "luan",
+        "name":  "六安",
+        "pinyin":  "luan",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "革命老区大别山麓的绿色之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  33.4711,
+        "longitude":  118.7093
+    },
+    {
+        "id":  "bozhou",
+        "name":  "亳州",
+        "pinyin":  "bozhou",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "中华药都曹操故里的历史文化名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  31.0144,
+        "longitude":  117.783
+    },
+    {
+        "id":  "chizhou",
+        "name":  "池州",
+        "pinyin":  "chizhou",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "千载诗人地的九华山下佛国之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  32.2565,
+        "longitude":  115.8386
+    },
+    {
+        "id":  "xuancheng",
+        "name":  "宣城",
+        "pinyin":  "xuancheng",
+        "province":  "安徽省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "徽派建筑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "文房四宝之乡的江南诗意之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-11月)",
+        "latitude":  32.8706,
+        "longitude":  117.3847
+    },
+    {
+        "id":  "putian",
+        "name":  "莆田",
+        "pinyin":  "putian",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "妈祖故里荔城之心的海滨之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  27.189,
+        "longitude":  119.4179
+    },
+    {
+        "id":  "sanming",
+        "name":  "三明",
+        "pinyin":  "sanming",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "绿色明珠闽江源头的生态之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  24.0768,
+        "longitude":  118.5931
+    },
+    {
+        "id":  "quanzhou",
+        "name":  "泉州",
+        "pinyin":  "quanzhou",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Quanzhou_-_Chaotian_Gate_-_DSCF8288.JPG/1280px-Quanzhou_-_Chaotian_Gate_-_DSCF8288.JPG",
+        "description":  "光明之城海上丝绸之路的起点",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  24.8741,
+        "longitude":  118.6758,
+        "imageAttribution":  "Wikimedia Commons · 泉州城墙"
+    },
+    {
+        "id":  "zhangzhou",
+        "name":  "漳州",
+        "pinyin":  "zhangzhou",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "花果之乡闽南文化的瑰宝之地",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  24.5128,
+        "longitude":  117.6471
+    },
+    {
+        "id":  "nanping",
+        "name":  "南平",
+        "pinyin":  "nanping",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "闽北重地武夷山下的绿色之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  24.1524,
+        "longitude":  121.0129
+    },
+    {
+        "id":  "longyan",
+        "name":  "龙岩",
+        "pinyin":  "longyan",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "客家祖地红色故里的闽西明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  27.5894,
+        "longitude":  120.6232
+    },
+    {
+        "id":  "ningde",
+        "name":  "宁德",
+        "pinyin":  "ningde",
+        "province":  "福建省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "闽南文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "山海之城大黄鱼之乡的闽东明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-4月)和秋季(10-11月)",
+        "latitude":  25.3046,
+        "longitude":  117.5282
+    },
+    {
+        "id":  "nanchang",
+        "name":  "南昌",
+        "pinyin":  "nanchang",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://commons.wikimedia.org/wiki/Special:Redirect/file/StarOfNanchang20070718.jpg?width=1200",
+        "description":  "庐山瀑布飞流直下三千尺",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.682,
+        "longitude":  115.8579,
+        "imageAttribution":  "城市地标 · 南昌之星摩天轮"
+    },
+    {
+        "id":  "jingdezhen",
+        "name":  "景德镇",
+        "pinyin":  "jingdezhen",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "千年瓷都窑火不息的手艺之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.2687,
+        "longitude":  117.1784,
+        "coordinateSource":  "OpenStreetMap Overpass",
+        "coordinateSourceId":  "node/244080868",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "pingxiang",
+        "name":  "萍乡",
+        "pinyin":  "pingxiang",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "工运摇篮秋收起义的红色之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.194,
+        "longitude":  117.6457
+    },
+    {
+        "id":  "jiujiang",
+        "name":  "九江",
+        "pinyin":  "jiujiang",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "浔阳江头白居易笔下的诗意之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.7053,
+        "longitude":  116.0019
+    },
+    {
+        "id":  "xinyu",
+        "name":  "新余",
+        "pinyin":  "xinyu",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "仙女湖畔钢铁新余的绿色之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.0246,
+        "longitude":  115.8019
+    },
+    {
+        "id":  "yingtan",
+        "name":  "鹰潭",
+        "pinyin":  "yingtan",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "道教祖庭龙虎山下的丹霞之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  26.9589,
+        "longitude":  116.9003
+    },
+    {
+        "id":  "ganzhou",
+        "name":  "赣州",
+        "pinyin":  "ganzhou",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "客家摇篮红色故都的江南宋城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  25.831,
+        "longitude":  114.9334
+    },
+    {
+        "id":  "jian",
+        "name":  "吉安",
+        "pinyin":  "jian",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "红色摇篮庐陵文化的革命圣地",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.7453,
+        "longitude":  114.3715
+    },
+    {
+        "id":  "yichun2",
+        "name":  "宜春",
+        "pinyin":  "yichun",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "月亮之都温泉之乡的赣西名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.5831,
+        "longitude":  116.0571
+    },
+    {
+        "id":  "fuzhou2",
+        "name":  "抚州",
+        "pinyin":  "fuzhou",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "才子之乡临川文化的文昌之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.7422,
+        "longitude":  117.3476
+    },
+    {
+        "id":  "shangrao",
+        "name":  "上饶",
+        "pinyin":  "shangrao",
+        "province":  "江西省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "庐山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "高铁枢纽三清山下的赣东明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.4582821,
+        "longitude":  117.9381305,
+        "coordinateSource":  "OpenStreetMap Overpass",
+        "coordinateSourceId":  "node/244081672",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "zibo",
+        "name":  "淄博",
+        "pinyin":  "zibo",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "齐国故都陶瓷之乡的历史名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.8131,
+        "longitude":  118.0548
+    },
+    {
+        "id":  "zaozhuang",
+        "name":  "枣庄",
+        "pinyin":  "zaozhuang",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "铁道游击队的故乡台儿庄古城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.8084,
+        "longitude":  117.9169
+    },
+    {
+        "id":  "dongying",
+        "name":  "东营",
+        "pinyin":  "dongying",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "黄河入海口石油之城的新兴之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  35.4558,
+        "longitude":  116.2441
+    },
+    {
+        "id":  "yantai",
+        "name":  "烟台",
+        "pinyin":  "yantai",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "仙境海岸鲜美烟台的葡萄酒之都",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  37.4639,
+        "longitude":  121.4479
+    },
+    {
+        "id":  "weifang",
+        "name":  "潍坊",
+        "pinyin":  "weifang",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "世界风筝都的齐鲁文化名城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.7069,
+        "longitude":  119.1619
+    },
+    {
+        "id":  "jining",
+        "name":  "济宁",
+        "pinyin":  "jining",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "齐鲁大地，孔孟之乡的礼仪之邦",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  38.6318,
+        "longitude":  117.5967
+    },
+    {
+        "id":  "taian",
+        "name":  "泰安",
+        "pinyin":  "taian",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "五岳独尊泰山脚下的文化名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.2001,
+        "longitude":  117.087
+    },
+    {
+        "id":  "weihai",
+        "name":  "威海",
+        "pinyin":  "weihai",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "最适合人类居住的海滨花园城市",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  37.5091,
+        "longitude":  122.1164
+    },
+    {
+        "id":  "rizhao",
+        "name":  "日照",
+        "pinyin":  "rizhao",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "日出先照的黄金海岸阳光之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.4036,
+        "longitude":  117.0675
+    },
+    {
+        "id":  "linyi",
+        "name":  "临沂",
+        "pinyin":  "linyi",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "书圣故里沂蒙精神的传承之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  35.1041,
+        "longitude":  118.3564
+    },
+    {
+        "id":  "dezhou",
+        "name":  "德州",
+        "pinyin":  "dezhou",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "太阳城中国太阳谷的新能源之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  35.1352,
+        "longitude":  115.896
+    },
+    {
+        "id":  "liaocheng",
+        "name":  "聊城",
+        "pinyin":  "liaocheng",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "江北水城运河古都的两河明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  36.0035,
+        "longitude":  117.3504
+    },
+    {
+        "id":  "binzhou",
+        "name":  "滨州",
+        "pinyin":  "binzhou",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "孙子故里渤海之滨的鲁北名城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  35.5717,
+        "longitude":  115.8781
+    },
+    {
+        "id":  "heze",
+        "name":  "菏泽",
+        "pinyin":  "heze",
+        "province":  "山东省",
+        "region":  "east",
+        "tags":  [
+                     "江南水乡",
+                     "古典园林",
+                     "滨海风光",
+                     "孔子"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "牡丹之都武术之乡的曹州古城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)和秋季(9-10月)",
+        "latitude":  34.9352,
+        "longitude":  117.5216
+    },
+    {
+        "id":  "kaifeng",
+        "name":  "开封",
+        "pinyin":  "kaifeng",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "八朝古都汴京梦华的千年名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.7972,
+        "longitude":  114.3416
+    },
+    {
+        "id":  "pingdingshan",
+        "name":  "平顶山",
+        "pinyin":  "pingdingshan",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "鹰城平顶山中原工业的新兴之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  33.6624,
+        "longitude":  115.247
+    },
+    {
+        "id":  "anyang",
+        "name":  "安阳",
+        "pinyin":  "anyang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "甲骨文故乡殷墟遗址的千年古都",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.1851,
+        "longitude":  111.9087
+    },
+    {
+        "id":  "hebi",
+        "name":  "鹤壁",
+        "pinyin":  "hebi",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "封神之地诗经之乡的淇水之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  33.6986,
+        "longitude":  114.3012
+    },
+    {
+        "id":  "xinxiang",
+        "name":  "新乡",
+        "pinyin":  "xinxiang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "牧野大地太行山下的中原名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  33.6035,
+        "longitude":  112.1545
+    },
+    {
+        "id":  "jiaozuo",
+        "name":  "焦作",
+        "pinyin":  "jiaozuo",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "太极故里云台山水的中原名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.4887,
+        "longitude":  113.9095
+    },
+    {
+        "id":  "puyang",
+        "name":  "濮阳",
+        "pinyin":  "puyang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "中华龙都杂技之乡的豫北名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.6373,
+        "longitude":  114.7638
+    },
+    {
+        "id":  "xuchang",
+        "name":  "许昌",
+        "pinyin":  "xuchang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "曹魏故都花木之乡的三国名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  35.9766,
+        "longitude":  112.3869
+    },
+    {
+        "id":  "luohe",
+        "name":  "漯河",
+        "pinyin":  "luohe",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "食品名城双汇之都的中原小城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  33.1343,
+        "longitude":  113.3495
+    },
+    {
+        "id":  "sanmenxia",
+        "name":  "三门峡",
+        "pinyin":  "sanmenxia",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "天鹅之城黄河明珠的豫西名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.4409,
+        "longitude":  113.4934
+    },
+    {
+        "id":  "nanyang",
+        "name":  "南阳",
+        "pinyin":  "nanyang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "南都帝乡诸葛亮躬耕之地",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  32.9908,
+        "longitude":  112.5283
+    },
+    {
+        "id":  "shangqiu",
+        "name":  "商丘",
+        "pinyin":  "shangqiu",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "商朝发源地木兰故里的豫东名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  35.6629,
+        "longitude":  114.3188
+    },
+    {
+        "id":  "xinyang",
+        "name":  "信阳",
+        "pinyin":  "xinyang",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "北国江南茶都毛尖的绿色之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  32.1285,
+        "longitude":  114.0913
+    },
+    {
+        "id":  "zhoukou",
+        "name":  "周口",
+        "pinyin":  "zhoukou",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "羲皇故都老子故里的中原文化城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.6833,
+        "longitude":  112.019
+    },
+    {
+        "id":  "zhumadian",
+        "name":  "驻马店",
+        "pinyin":  "zhumadian",
+        "province":  "河南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "少林寺"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "豫州之腹天下之最的中原名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.3571,
+        "longitude":  112.9825
+    },
+    {
+        "id":  "huangshi",
+        "name":  "黄石",
+        "pinyin":  "huangshi",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "矿冶之都青铜故里的工业名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.0395,
+        "longitude":  113.3001
+    },
+    {
+        "id":  "shiyan",
+        "name":  "十堰",
+        "pinyin":  "shiyan",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "汽车城武当山下的山水之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.6292,
+        "longitude":  110.7981
+    },
+    {
+        "id":  "yichang",
+        "name":  "宜昌",
+        "pinyin":  "yichang",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "三峡门户水电之都的峡江之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.6918,
+        "longitude":  111.2865
+    },
+    {
+        "id":  "xiangyang",
+        "name":  "襄阳",
+        "pinyin":  "xiangyang",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "铁打的襄阳千古传奇的汉水名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.0422,
+        "longitude":  112.1442
+    },
+    {
+        "id":  "ezhou",
+        "name":  "鄂州",
+        "pinyin":  "ezhou",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "吴王古都武昌鱼乡的楚文化之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.3536,
+        "longitude":  114.1
+    },
+    {
+        "id":  "jingmen",
+        "name":  "荆门",
+        "pinyin":  "jingmen",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "荆楚门户农谷之名的文化名城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.2803,
+        "longitude":  113.4197
+    },
+    {
+        "id":  "xiaogan",
+        "name":  "孝感",
+        "pinyin":  "xiaogan",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "董永故里孝文化之乡的楚北名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.592,
+        "longitude":  115.9986
+    },
+    {
+        "id":  "jingzhou",
+        "name":  "荆州",
+        "pinyin":  "jingzhou",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "楚国故都三国名城的历史之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.3653,
+        "longitude":  115.7509
+    },
+    {
+        "id":  "huanggang",
+        "name":  "黄冈",
+        "pinyin":  "huanggang",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "将军故里黄梅戏乡的鄂东明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.7941,
+        "longitude":  112.5079
+    },
+    {
+        "id":  "xianning",
+        "name":  "咸宁",
+        "pinyin":  "xianning",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "温泉之城桂花之乡的鄂南明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.5899,
+        "longitude":  115.6496
+    },
+    {
+        "id":  "suizhou",
+        "name":  "随州",
+        "pinyin":  "suizhou",
+        "province":  "湖北省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "三峡"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "炎帝神农故里编钟之乡",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.4688,
+        "longitude":  116.011
+    },
+    {
+        "id":  "zhuzhou",
+        "name":  "株洲",
+        "pinyin":  "zhuzhou",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "动力谷中国电力机车的摇篮",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.8274,
+        "longitude":  113.134
+    },
+    {
+        "id":  "xiangtan",
+        "name":  "湘潭",
+        "pinyin":  "xiangtan",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "伟人故里莲城湘潭的红色记忆",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.623,
+        "longitude":  111.604
+    },
+    {
+        "id":  "hengyang",
+        "name":  "衡阳",
+        "pinyin":  "hengyang",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "雁城衡阳南岳衡山的祈福圣地",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  26.8935,
+        "longitude":  112.572
+    },
+    {
+        "id":  "shaoyang",
+        "name":  "邵阳",
+        "pinyin":  "shaoyang",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "宝庆府里雪峰山下的湘中明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.1708,
+        "longitude":  111.7938
+    },
+    {
+        "id":  "yueyang",
+        "name":  "岳阳",
+        "pinyin":  "yueyang",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "洞庭天下水岳阳天下楼的楚汉名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.3572,
+        "longitude":  113.1289
+    },
+    {
+        "id":  "changde",
+        "name":  "常德",
+        "pinyin":  "changde",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "桃花源里可耕田的诗意之城",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.8324,
+        "longitude":  111.1733
+    },
+    {
+        "id":  "yiyang",
+        "name":  "益阳",
+        "pinyin":  "yiyang",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "银城益阳洞庭湖畔的鱼米之乡",
+        "recommendedDays":  2,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.7441,
+        "longitude":  114.88
+    },
+    {
+        "id":  "chenzhou",
+        "name":  "郴州",
+        "pinyin":  "chenzhou",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "林中之城福地郴州的湘南明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.289,
+        "longitude":  114.0751
+    },
+    {
+        "id":  "yongzhou",
+        "name":  "永州",
+        "pinyin":  "yongzhou",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "潇湘之源柳子故里的文化之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.0482,
+        "longitude":  112.6308
+    },
+    {
+        "id":  "huaihua",
+        "name":  "怀化",
+        "pinyin":  "huaihua",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "五溪之地侗苗风情的多彩之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.0575,
+        "longitude":  114.9205
+    },
+    {
+        "id":  "loudi",
+        "name":  "娄底",
+        "pinyin":  "loudi",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "湘中明珠湄江风光的工业之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.4513,
+        "longitude":  113.8124
+    },
+    {
+        "id":  "xiangxi",
+        "name":  "湘西",
+        "pinyin":  "xiangxi",
+        "province":  "湖南省",
+        "region":  "central",
+        "tags":  [
+                     "楚汉文化",
+                     "中原腹地",
+                     "历史遗迹",
+                     "凤凰古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "神秘湘西边城故事的多彩之地",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  26.8474,
+        "longitude":  112.1256
+    },
+    {
+        "id":  "zhuhai",
+        "name":  "珠海",
+        "pinyin":  "zhuhai",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "百岛之市浪漫之城的南海明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  22.271,
+        "longitude":  113.5767
+    },
+    {
+        "id":  "shantou",
+        "name":  "汕头",
+        "pinyin":  "shantou",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "百载商埠美食之都的潮汕明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.3535,
+        "longitude":  116.6816
+    },
+    {
+        "id":  "fushan",
+        "name":  "佛山",
+        "pinyin":  "fushan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "武术之乡陶艺之都的岭南名城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.0218,
+        "longitude":  113.1219
+    },
+    {
+        "id":  "shaoguan",
+        "name":  "韶关",
+        "pinyin":  "shaoguan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "广东北大门丹霞山下的岭南名郡",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  24.8107,
+        "longitude":  113.5975
+    },
+    {
+        "id":  "zhanjiang",
+        "name":  "湛江",
+        "pinyin":  "zhanjiang",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "半岛之城海鲜天堂的南国港城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  21.2707,
+        "longitude":  110.3594
+    },
+    {
+        "id":  "zhaoqing",
+        "name":  "肇庆",
+        "pinyin":  "zhaoqing",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "粤菜美食与岭南文化的完美结合",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  25.0039,
+        "longitude":  113.5811
+    },
+    {
+        "id":  "jiangmen",
+        "name":  "江门",
+        "pinyin":  "jiangmen",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "中国侨都小鸟天堂的岭南水乡",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  22.5789,
+        "longitude":  113.0815
+    },
+    {
+        "id":  "maoming",
+        "name":  "茂名",
+        "pinyin":  "maoming",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "南方油城荔枝之乡的粤西明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.2979,
+        "longitude":  114.2563
+    },
+    {
+        "id":  "huizhou",
+        "name":  "惠州",
+        "pinyin":  "huizhou",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "半城山色半城湖的岭南名郡",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.1116,
+        "longitude":  114.4162
+    },
+    {
+        "id":  "meizhou",
+        "name":  "梅州",
+        "pinyin":  "meizhou",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "世界客都围龙屋里的客家文化",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  21.3578,
+        "longitude":  113.6011
+    },
+    {
+        "id":  "shanwei",
+        "name":  "汕尾",
+        "pinyin":  "shanwei",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "海滨卫城红色苏区的粤东之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.1405,
+        "longitude":  114.6753
+    },
+    {
+        "id":  "heyuan",
+        "name":  "河源",
+        "pinyin":  "heyuan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "万绿湖畔客家古邑的生态之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  21.7588,
+        "longitude":  115.1075
+    },
+    {
+        "id":  "yangjiang",
+        "name":  "阳江",
+        "pinyin":  "yangjiang",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "中国刀城风筝之乡的海滨之城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  21.4495,
+        "longitude":  112.0077
+    },
+    {
+        "id":  "qingyuan",
+        "name":  "清远",
+        "pinyin":  "qingyuan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "中国温泉之乡漂流之都的粤北名城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.5092,
+        "longitude":  113.9653
+    },
+    {
+        "id":  "dongguan",
+        "name":  "东莞",
+        "pinyin":  "dongguan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "世界工厂里藏着水乡古镇的惊喜",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.0207,
+        "longitude":  113.7518
+    },
+    {
+        "id":  "zhongshan",
+        "name":  "中山",
+        "pinyin":  "zhongshan",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "伟人故里博爱之城的宜居小城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  22.5155,
+        "longitude":  113.3926
+    },
+    {
+        "id":  "chaozhou",
+        "name":  "潮州",
+        "pinyin":  "chaozhou",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "潮汕文化发源地工夫茶的故乡",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.6573,
+        "longitude":  116.6226
+    },
+    {
+        "id":  "jieyang",
+        "name":  "揭阳",
+        "pinyin":  "jieyang",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "亚洲玉都揭阳古邑的岭南名城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  24.6902,
+        "longitude":  112.2493
+    },
+    {
+        "id":  "yunfu",
+        "name":  "云浮",
+        "pinyin":  "yunfu",
+        "province":  "广东省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "粤菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "石材之都六祖故里的粤西山城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和冬季(12-2月)",
+        "latitude":  23.5072,
+        "longitude":  113.7419
+    },
+    {
+        "id":  "nanning",
+        "name":  "南宁",
+        "pinyin":  "nanning",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "绿城南宁东盟博览会之都",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  22.817,
+        "longitude":  108.3665
+    },
+    {
+        "id":  "liuzhou",
+        "name":  "柳州",
+        "pinyin":  "liuzhou",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "螺蛳粉之城山水工业的柳江明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  24.3264,
+        "longitude":  109.4115
+    },
+    {
+        "id":  "wuzhou",
+        "name":  "梧州",
+        "pinyin":  "wuzhou",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "百年商埠骑楼之城的两广门户",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  22.4939,
+        "longitude":  108.7012
+    },
+    {
+        "id":  "beihai",
+        "name":  "北海",
+        "pinyin":  "beihai",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "银滩碧海的北部湾明珠之城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.4733,
+        "longitude":  109.1198
+    },
+    {
+        "id":  "fangchenggang",
+        "name":  "防城港",
+        "pinyin":  "fangchenggang",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "海上胡志明小道起点的边海之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  22.9081,
+        "longitude":  110.1053
+    },
+    {
+        "id":  "qinzhou",
+        "name":  "钦州",
+        "pinyin":  "qinzhou",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "坭兴陶都大蚝之乡的北部湾明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.634,
+        "longitude":  109.2313
+    },
+    {
+        "id":  "guigang",
+        "name":  "贵港",
+        "pinyin":  "guigang",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "荷城贵港内河大港的桂东名城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.7717,
+        "longitude":  107.9496
+    },
+    {
+        "id":  "yulin",
+        "name":  "玉林",
+        "pinyin":  "yulin",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "岭南美玉胜景如林的文化之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  23.5038,
+        "longitude":  107.5665
+    },
+    {
+        "id":  "baise",
+        "name":  "百色",
+        "pinyin":  "baise",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "革命老区右江河畔的红色之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  22.0817,
+        "longitude":  109.374
+    },
+    {
+        "id":  "hezhou",
+        "name":  "贺州",
+        "pinyin":  "hezhou",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "中国长寿之城黄姚古镇的桂东明珠",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.1072,
+        "longitude":  108.1996
+    },
+    {
+        "id":  "hechi",
+        "name":  "河池",
+        "pinyin":  "hechi",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "刘三姐故乡喀斯特天窗的神奇之城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  24.8108,
+        "longitude":  110.3509
+    },
+    {
+        "id":  "laibin",
+        "name":  "来宾",
+        "pinyin":  "laibin",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "盘古文化之都桂中水城的新兴之城",
+        "recommendedDays":  2,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.11,
+        "longitude":  107.2191
+    },
+    {
+        "id":  "chongzuo",
+        "name":  "崇左",
+        "pinyin":  "chongzuo",
+        "province":  "广西壮族自治区",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "喀斯特地貌"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "中国糖都边关风情的中越边境之城",
+        "recommendedDays":  3,
+        "bestSeason":  "秋季(10-12月)和春季(3-4月)",
+        "latitude":  21.8778,
+        "longitude":  110.0995
+    },
+    {
+        "id":  "haikou",
+        "name":  "海口",
+        "pinyin":  "haikou",
+        "province":  "海南省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "热带天堂"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "椰城海口自由贸易港的核心之城",
+        "recommendedDays":  4,
+        "bestSeason":  "冬季(11-3月)",
+        "latitude":  20.0444,
+        "longitude":  110.1999
+    },
+    {
+        "id":  "sansha",
+        "name":  "三沙",
+        "pinyin":  "sansha",
+        "province":  "海南省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "热带天堂"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "碧海蓝天中国最南端的海上花园",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(11-3月)",
+        "latitude":  16.831,
+        "longitude":  112.336
+    },
+    {
+        "id":  "danzhou",
+        "name":  "儋州",
+        "pinyin":  "danzhou",
+        "province":  "海南省",
+        "region":  "south",
+        "tags":  [
+                     "岭南文化",
+                     "海滨度假",
+                     "热带风情",
+                     "热带天堂"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "千年古郡海南西部中心的文化名城",
+        "recommendedDays":  3,
+        "bestSeason":  "冬季(11-3月)",
+        "latitude":  21.5679,
+        "longitude":  111.717
+    },
+    {
+        "id":  "zigong",
+        "name":  "自贡",
+        "pinyin":  "zigong",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "千年盐都恐龙之乡的彩灯之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.3393,
+        "longitude":  104.7784
+    },
+    {
+        "id":  "panzhihua",
+        "name":  "攀枝花",
+        "pinyin":  "panzhihua",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "阳光花城钢铁之城的热带风情",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  26.5823,
+        "longitude":  101.7188
+    },
+    {
+        "id":  "luzhou",
+        "name":  "泸州",
+        "pinyin":  "luzhou",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "中国酒城醉美泸州的千年酒乡",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.8717,
+        "longitude":  105.4423
+    },
+    {
+        "id":  "deyang",
+        "name":  "德阳",
+        "pinyin":  "deyang",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "大熊猫的故乡，火锅飘香的美食之都",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.127,
+        "longitude":  104.3981
+    },
+    {
+        "id":  "mianyang",
+        "name":  "绵阳",
+        "pinyin":  "mianyang",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "中国科技城李白故里的诗意之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.4679,
+        "longitude":  104.6796
+    },
+    {
+        "id":  "guangyuan",
+        "name":  "广元",
+        "pinyin":  "guangyuan",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "从青城山到九寨沟的山水长卷",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  32.4353,
+        "longitude":  105.844
+    },
+    {
+        "id":  "suining",
+        "name":  "遂宁",
+        "pinyin":  "suining",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "天府之国，来了就不想走的地方",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.5328,
+        "longitude":  105.5928
+    },
+    {
+        "id":  "neijiang",
+        "name":  "内江",
+        "pinyin":  "neijiang",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "天府之国，来了就不想走的地方",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.5804,
+        "longitude":  105.0584
+    },
+    {
+        "id":  "leshan",
+        "name":  "乐山",
+        "pinyin":  "leshan",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Leshan_Buddha_Statue_View.JPG/1280px-Leshan_Buddha_Statue_View.JPG",
+        "description":  "乐山大佛三江汇流的佛国之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.5521,
+        "longitude":  103.766,
+        "imageAttribution":  "Wikimedia Commons · 乐山大佛"
+    },
+    {
+        "id":  "nanchong",
+        "name":  "南充",
+        "pinyin":  "nanchong",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "绸都南充嘉陵江畔的丝绸之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.8003,
+        "longitude":  106.1107
+    },
+    {
+        "id":  "meishan",
+        "name":  "眉山",
+        "pinyin":  "meishan",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "大熊猫的故乡，火锅飘香的美食之都",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.0492,
+        "longitude":  103.8484
+    },
+    {
+        "id":  "yibin",
+        "name":  "宜宾",
+        "pinyin":  "yibin",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "万里长江第一城的中国酒都",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  28.7513,
+        "longitude":  104.6417
+    },
+    {
+        "id":  "guangan",
+        "name":  "广安",
+        "pinyin":  "guangan",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "天府之国，来了就不想走的地方",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.4739,
+        "longitude":  106.6333
+    },
+    {
+        "id":  "dazhou",
+        "name":  "达州",
+        "pinyin":  "dazhou",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "天府之国，来了就不想走的地方",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.2089,
+        "longitude":  107.4682
+    },
+    {
+        "id":  "yaan",
+        "name":  "雅安",
+        "pinyin":  "yaan",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "大熊猫的故乡，火锅飘香的美食之都",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  29.9868,
+        "longitude":  103.0013
+    },
+    {
+        "id":  "bazhong",
+        "name":  "巴中",
+        "pinyin":  "bazhong",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "天府之国，来了就不想走的地方",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  31.8693,
+        "longitude":  106.7474
+    },
+    {
+        "id":  "ziyang",
+        "name":  "资阳",
+        "pinyin":  "ziyang",
+        "province":  "四川省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "川菜"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "大熊猫的故乡，火锅飘香的美食之都",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  30.1222,
+        "longitude":  104.6279
+    },
+    {
+        "id":  "liupanshui",
+        "name":  "六盘水",
+        "pinyin":  "liupanshui",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "黄果树瀑布"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "中国凉都避暑胜地的山地之城",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  26.5931,
+        "longitude":  104.8333
+    },
+    {
+        "id":  "zunyi",
+        "name":  "遵义",
+        "pinyin":  "zunyi",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "黄果树瀑布"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "转折之城会议之都的红色圣地",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  27.7254,
+        "longitude":  106.9273,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2778812",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "anshun",
+        "name":  "安顺",
+        "pinyin":  "anshun",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "黄果树瀑布"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "瀑乡安顺屯堡文化的黔中明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  26.2455,
+        "longitude":  105.9331,
+        "coordinateSource":  "OpenStreetMap Nominatim",
+        "coordinateSourceId":  "relation/2782250",
+        "coordinateVerifiedAt":  "2026-08-07T14:32:24.603Z"
+    },
+    {
+        "id":  "bijie",
+        "name":  "毕节",
+        "pinyin":  "bijie",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "黄果树瀑布"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "花海鹤乡洞天福地的多彩之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  27.3019,
+        "longitude":  105.2847
+    },
+    {
+        "id":  "tongren",
+        "name":  "铜仁",
+        "pinyin":  "tongren",
+        "province":  "贵州省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "黄果树瀑布"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "梵净山下桃源铜仁的生态之城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-8月)",
+        "latitude":  27.7183,
+        "longitude":  109.185
+    },
+    {
+        "id":  "qujing",
+        "name":  "曲靖",
+        "pinyin":  "qujing",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "爨文化故乡珠江源头的云南第二城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  25.49,
+        "longitude":  103.7961
+    },
+    {
+        "id":  "yuxi",
+        "name":  "玉溪",
+        "pinyin":  "yuxi",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "聂耳故乡云烟之乡的温润之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  24.3518,
+        "longitude":  102.5459
+    },
+    {
+        "id":  "baoshan",
+        "name":  "保山",
+        "pinyin":  "baoshan",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "南方丝绸之路上的永昌古城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  25.112,
+        "longitude":  99.1671
+    },
+    {
+        "id":  "zhaotong",
+        "name":  "昭通",
+        "pinyin":  "zhaotong",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "秋城昭通苹果之香的高原之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  27.3401,
+        "longitude":  103.7251
+    },
+    {
+        "id":  "puer",
+        "name":  "普洱",
+        "pinyin":  "puer",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "世界茶源普洱茶都的绿色之城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  22.8252,
+        "longitude":  100.966
+    },
+    {
+        "id":  "lincang",
+        "name":  "临沧",
+        "pinyin":  "lincang",
+        "province":  "云南省",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "丽江古城"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "世界佤乡恒春之地的边疆茶城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(3-5月)和秋季(9-11月)",
+        "latitude":  23.8866,
+        "longitude":  100.0927
+    },
+    {
+        "id":  "rikaze",
+        "name":  "日喀则",
+        "pinyin":  "rikaze",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "珠峰脚下日光之城的雪域圣地",
+        "recommendedDays":  6,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  29.2671,
+        "longitude":  88.8803
+    },
+    {
+        "id":  "changdou",
+        "name":  "昌都",
+        "pinyin":  "changdou",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "藏东明珠康巴文化的发祥地",
+        "recommendedDays":  5,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  31.1369,
+        "longitude":  97.1786
+    },
+    {
+        "id":  "linzhi",
+        "name":  "林芝",
+        "pinyin":  "linzhi",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "西藏江南桃花盛开的秘境天堂",
+        "recommendedDays":  5,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  29.6486,
+        "longitude":  94.3624
+    },
+    {
+        "id":  "shannan",
+        "name":  "山南",
+        "pinyin":  "shannan",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "藏文化发祥地的雅砻大地",
+        "recommendedDays":  5,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  29.236,
+        "longitude":  91.773
+    },
+    {
+        "id":  "naqu",
+        "name":  "那曲",
+        "pinyin":  "naqu",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "万里羌塘草原上的牧歌之城",
+        "recommendedDays":  6,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  31.4763,
+        "longitude":  92.051
+    },
+    {
+        "id":  "ali",
+        "name":  "阿里",
+        "pinyin":  "ali",
+        "province":  "西藏自治区",
+        "region":  "southwest",
+        "tags":  [
+                     "少数民族",
+                     "高原风光",
+                     "美食天堂",
+                     "布达拉宫"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "世界屋脊的屋脊神山圣湖之地",
+        "recommendedDays":  5,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  32.5018,
+        "longitude":  80.1055
+    },
+    {
+        "id":  "tongchuan",
+        "name":  "铜川",
+        "pinyin":  "tongchuan",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "回民街上的美食与夜色令人流连",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  33.8197,
+        "longitude":  107.5708
+    },
+    {
+        "id":  "baoji",
+        "name":  "宝鸡",
+        "pinyin":  "baoji",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "青铜器之乡周秦文化的发祥地",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.362,
+        "longitude":  107.238
+    },
+    {
+        "id":  "xianyang",
+        "name":  "咸阳",
+        "pinyin":  "xianyang",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "第一帝都秦汉风韵的关中名城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.3296,
+        "longitude":  108.9394
+    },
+    {
+        "id":  "weinan",
+        "name":  "渭南",
+        "pinyin":  "weinan",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "三秦要道八省通衢的东府名城",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.4998,
+        "longitude":  109.5098
+    },
+    {
+        "id":  "yanan",
+        "name":  "延安",
+        "pinyin":  "yanan",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "革命圣地延安精神的永恒之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  36.5853,
+        "longitude":  109.4898
+    },
+    {
+        "id":  "hanzhong",
+        "name":  "汉中",
+        "pinyin":  "hanzhong",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "十三朝古都的历史沉淀与荣耀",
+        "recommendedDays":  3,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  35.6766,
+        "longitude":  109.754
+    },
+    {
+        "id":  "yulin2",
+        "name":  "榆林",
+        "pinyin":  "yulin",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "塞上明珠大漠边关的能源之城",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  38.2854,
+        "longitude":  109.7348
+    },
+    {
+        "id":  "ankang",
+        "name":  "安康",
+        "pinyin":  "ankang",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "十三朝古都的历史沉淀与荣耀",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.7883,
+        "longitude":  110.8887
+    },
+    {
+        "id":  "shangluo",
+        "name":  "商洛",
+        "pinyin":  "shangluo",
+        "province":  "陕西省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "兵马俑"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800\u0026q=80",
+        "description":  "十三朝古都的历史沉淀与荣耀",
+        "recommendedDays":  4,
+        "bestSeason":  "春季(4-5月)和秋季(9-10月)",
+        "latitude":  34.9575,
+        "longitude":  106.9711
+    },
+    {
+        "id":  "jiayuguan",
+        "name":  "嘉峪关",
+        "pinyin":  "jiayuguan",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800\u0026q=80",
+        "description":  "天下第一雄关的丝路重镇",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  39.7733,
+        "longitude":  98.2773
+    },
+    {
+        "id":  "jinchang",
+        "name":  "金昌",
+        "pinyin":  "jinchang",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800\u0026q=80",
+        "description":  "河西走廊上的壮美与苍凉",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  37.3295,
+        "longitude":  103.0318
+    },
+    {
+        "id":  "baiyin",
+        "name":  "白银",
+        "pinyin":  "baiyin",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800\u0026q=80",
+        "description":  "敦煌飞天壁画里的千年梦想",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  36.7147,
+        "longitude":  105.59
+    },
+    {
+        "id":  "tianshui",
+        "name":  "天水",
+        "pinyin":  "tianshui",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800\u0026q=80",
+        "description":  "羲皇故里陇上江南的西北明珠",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  34.5809,
+        "longitude":  105.725
+    },
+    {
+        "id":  "wuwei",
+        "name":  "武威",
+        "pinyin":  "wuwei",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800\u0026q=80",
+        "description":  "丝绸之路上的黄金通道",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  34.5983,
+        "longitude":  102.296
+    },
+    {
+        "id":  "zhangye",
+        "name":  "张掖",
+        "pinyin":  "zhangye",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800\u0026q=80",
+        "description":  "金张掖七彩丹霞的河西明珠",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  38.927,
+        "longitude":  100.4494
+    },
+    {
+        "id":  "pingliang",
+        "name":  "平凉",
+        "pinyin":  "pingliang",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800\u0026q=80",
+        "description":  "河西走廊上的壮美与苍凉",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  34.4892,
+        "longitude":  104.0472
+    },
+    {
+        "id":  "jiuquan",
+        "name":  "酒泉",
+        "pinyin":  "jiuquan",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "航天之城飞天梦圆的戈壁明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  39.7321,
+        "longitude":  98.4941
+    },
+    {
+        "id":  "qingyang",
+        "name":  "庆阳",
+        "pinyin":  "qingyang",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800\u0026q=80",
+        "description":  "丝绸之路上的黄金通道",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  35.1505,
+        "longitude":  104.2536
+    },
+    {
+        "id":  "dingxi",
+        "name":  "定西",
+        "pinyin":  "dingxi",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800\u0026q=80",
+        "description":  "敦煌飞天壁画里的千年梦想",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  36.9315,
+        "longitude":  102.6487
+    },
+    {
+        "id":  "longnan",
+        "name":  "陇南",
+        "pinyin":  "longnan",
+        "province":  "甘肃省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "敦煌莫高窟"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "丝绸之路上的黄金通道",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  36.5981,
+        "longitude":  102.8902
+    },
+    {
+        "id":  "xining",
+        "name":  "西宁",
+        "pinyin":  "xining",
+        "province":  "青海省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "青海湖"
+                 ],
+        "imageUrl":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Taersi.jpg/1280px-Taersi.jpg",
+        "description":  "夏都西宁青藏高原的东方门户",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(7-8月)",
+        "latitude":  36.6171,
+        "longitude":  101.7782,
+        "imageAttribution":  "Wikimedia Commons · 塔尔寺"
+    },
+    {
+        "id":  "haidong",
+        "name":  "海东",
+        "pinyin":  "haidong",
+        "province":  "青海省",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "青海湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "彩虹故乡青海东部的河湟名城",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(7-8月)",
+        "latitude":  36.5029,
+        "longitude":  102.1028
+    },
+    {
+        "id":  "yinchuan",
+        "name":  "银川",
+        "pinyin":  "yinchuan",
+        "province":  "宁夏回族自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "沙坡头"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "塞上江南凤凰城的大漠明珠",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  38.4872,
+        "longitude":  106.2309
+    },
+    {
+        "id":  "shizuishan",
+        "name":  "石嘴山",
+        "pinyin":  "shizuishan",
+        "province":  "宁夏回族自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "沙坡头"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800\u0026q=80",
+        "description":  "大漠孤烟与黄河落日的壮美",
+        "recommendedDays":  2,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  38.4413,
+        "longitude":  107.8522
+    },
+    {
+        "id":  "wuzhong",
+        "name":  "吴忠",
+        "pinyin":  "wuzhong",
+        "province":  "宁夏回族自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "沙坡头"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=800\u0026q=80",
+        "description":  "塞上江南的鱼米之乡",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  39.8716,
+        "longitude":  104.6001
+    },
+    {
+        "id":  "guyuan",
+        "name":  "固原",
+        "pinyin":  "guyuan",
+        "province":  "宁夏回族自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "沙坡头"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?w=800\u0026q=80",
+        "description":  "丝路重镇六盘山下的西海固",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  36.016,
+        "longitude":  106.2425
+    },
+    {
+        "id":  "zhongwei",
+        "name":  "中卫",
+        "pinyin":  "zhongwei",
+        "province":  "宁夏回族自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "沙坡头"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "大漠孤烟与黄河落日的壮美",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  38.1815,
+        "longitude":  105.3376
+    },
+    {
+        "id":  "kelamayi",
+        "name":  "克拉玛依",
+        "pinyin":  "kelamayi",
+        "province":  "新疆维吾尔自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "天山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548586196-aa5803b77379?w=800\u0026q=80",
+        "description":  "石油之城戈壁上的黑色黄金",
+        "recommendedDays":  3,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  45.5798,
+        "longitude":  84.8893
+    },
+    {
+        "id":  "tulufan",
+        "name":  "吐鲁番",
+        "pinyin":  "tulufan",
+        "province":  "新疆维吾尔自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "天山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "火焰山下的葡萄之城坎儿井之乡",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  42.9513,
+        "longitude":  89.1895
+    },
+    {
+        "id":  "hami",
+        "name":  "哈密",
+        "pinyin":  "hami",
+        "province":  "新疆维吾尔自治区",
+        "region":  "northwest",
+        "tags":  [
+                     "丝路文化",
+                     "大漠风情",
+                     "民族风情",
+                     "天山"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1528164344705-47542687000d?w=800\u0026q=80",
+        "description":  "东大门哈密瓜的甜蜜之城",
+        "recommendedDays":  4,
+        "bestSeason":  "夏季(6-9月)",
+        "latitude":  42.833,
+        "longitude":  93.515
+    },
+    {
+        "id":  "xianggang",
+        "name":  "香港",
+        "pinyin":  "xianggang",
+        "province":  "香港特别行政区",
+        "region":  "south",
+        "tags":  [
+                     "购物天堂",
+                     "维港夜景",
+                     "港式美食",
+                     "电影文化",
+                     "主题乐园"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1538428494232-9c0d8a3ab403?w=800\u0026q=80",
+        "description":  "东方之珠，维多利亚港璀璨夜景与繁华购物天堂",
+        "recommendedDays":  3,
+        "bestSeason":  "秋冬两季",
+        "latitude":  22.3193,
+        "longitude":  114.1694
+    },
+    {
+        "id":  "aomen",
+        "name":  "澳门",
+        "pinyin":  "aomen",
+        "province":  "澳门特别行政区",
+        "region":  "south",
+        "tags":  [
+                     "博彩之城",
+                     "葡式建筑",
+                     "世界遗产",
+                     "美食之都",
+                     "跨海大桥"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1524230572899-a752b3835840?w=800\u0026q=80",
+        "description":  "中西文化交汇之地，世界遗产古城与金碧辉煌的娱乐之都",
+        "recommendedDays":  2,
+        "bestSeason":  "秋冬两季",
+        "latitude":  22.1987,
+        "longitude":  113.5439
+    },
+    {
+        "id":  "taibei",
+        "name":  "台北",
+        "pinyin":  "taibei",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "夜市文化",
+                     "故宫博物院",
+                     "101大厦",
+                     "文创产业",
+                     "温泉"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "台湾心脏城市，繁华夜市与文艺气息交融的文创之都",
+        "recommendedDays":  3,
+        "bestSeason":  "秋冬两季",
+        "latitude":  25.033,
+        "longitude":  121.5654
+    },
+    {
+        "id":  "xinbei",
+        "name":  "新北",
+        "pinyin":  "xinbei",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "九份老街",
+                     "坪林茶区",
+                     "乌来温泉",
+                     "淡水日落"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "环绕台北的山水之城，九份山城与淡水夕照令人流连",
+        "recommendedDays":  2,
+        "bestSeason":  "全年皆宜",
+        "latitude":  25.012,
+        "longitude":  121.4653
+    },
+    {
+        "id":  "taoyuan",
+        "name":  "桃园",
+        "pinyin":  "taoyuan",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "国际机场",
+                     "拉拉山水蜜桃",
+                     "客家文化",
+                     "慈湖"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "台湾国际门户，客家文化底蕴深厚的水蜜桃之乡",
+        "recommendedDays":  1,
+        "bestSeason":  "全年皆宜",
+        "latitude":  24.9936,
+        "longitude":  121.301
+    },
+    {
+        "id":  "taizhong",
+        "name":  "台中",
+        "pinyin":  "taizhong",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "日月潭",
+                     "高美湿地",
+                     "逢甲夜市",
+                     "美术馆",
+                     "彩虹眷村"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800\u0026q=80",
+        "description":  "台湾文化之都，逢甲夜市烟火气与日月潭湖光山色交相辉映",
+        "recommendedDays":  2,
+        "bestSeason":  "全年皆宜",
+        "latitude":  24.1477,
+        "longitude":  120.6736
+    },
+    {
+        "id":  "tainan",
+        "name":  "台南",
+        "pinyin":  "tainan",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "古城巡礼",
+                     "府城美食",
+                     "赤崁楼",
+                     "安平古堡",
+                     "台湾历史"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1548013146-72479768bada?w=800\u0026q=80",
+        "description":  "台湾最古老城市，三百年古城底蕴与百年小吃传承",
+        "recommendedDays":  2,
+        "bestSeason":  "秋冬两季",
+        "latitude":  22.9999,
+        "longitude":  120.2269
+    },
+    {
+        "id":  "gaoxiong",
+        "name":  "高雄",
+        "pinyin":  "gaoxiong",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "旗津半岛",
+                     "美丽岛捷运",
+                     "莲池潭",
+                     "港都风情",
+                     "打狗领事馆"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "台湾最大港都，旗津海鲜与光之穹顶点亮南台湾夜空",
+        "recommendedDays":  2,
+        "bestSeason":  "秋冬两季",
+        "latitude":  22.6273,
+        "longitude":  120.3014
+    },
+    {
+        "id":  "yilan",
+        "name":  "宜兰",
+        "pinyin":  "yilan",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "兰阳平原",
+                     "冬山河",
+                     "温泉",
+                     "金车城堡",
+                     "传统艺术"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800\u0026q=80",
+        "description":  "台湾后花园，温泉与稻田编织的兰阳风情画卷",
+        "recommendedDays":  1,
+        "bestSeason":  "全年皆宜",
+        "latitude":  24.7571,
+        "longitude":  121.7533
+    },
+    {
+        "id":  "nantou",
+        "name":  "南投",
+        "pinyin":  "nantou",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "日月潭",
+                     "溪头森林",
+                     "清境农场",
+                     "阿里山",
+                     "茶文化"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800\u0026q=80",
+        "description":  "台湾唯一不靠海的县，日月潭与阿里山的心脏地带",
+        "recommendedDays":  2,
+        "bestSeason":  "全年皆宜",
+        "latitude":  23.9614,
+        "longitude":  120.9687
+    },
+    {
+        "id":  "pingdong",
+        "name":  "屏东",
+        "pinyin":  "pingdong",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "垦丁国家公园",
+                     "南国风光",
+                     "海角天涯",
+                     "热带水果"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1534113414509-0eec2bfb493f?w=800\u0026q=80",
+        "description":  "台湾最南端，垦丁白沙海滩与热带风情是度假天堂",
+        "recommendedDays":  2,
+        "bestSeason":  "秋冬两季",
+        "latitude":  22.6692,
+        "longitude":  120.4861
+    },
+    {
+        "id":  "hualian-tw",
+        "name":  "花莲",
+        "pinyin":  "hualian",
+        "province":  "台湾省",
+        "region":  "east",
+        "tags":  [
+                     "太鲁阁",
+                     "花东纵谷",
+                     "清水断崖",
+                     "原民文化",
+                     "鲸豚观赏"
+                 ],
+        "imageUrl":  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800\u0026q=80",
+        "description":  "壮丽太鲁阁峡谷与太平洋海岸线交会的自然奇观之地",
+        "recommendedDays":  2,
+        "bestSeason":  "全年皆宜",
+        "latitude":  23.9871,
+        "longitude":  121.6016
+    }
 ]

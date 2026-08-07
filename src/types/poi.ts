@@ -1,5 +1,15 @@
 export type POIType = 'spot' | 'hotel' | 'restaurant';
 
+export interface DataSourceReference {
+  sourceId: string;
+  externalId?: string;
+  url?: string;
+  license?: string;
+  attribution?: string;
+  importedAt?: string;
+  verifiedAt?: string;
+}
+
 export interface POI {
   id: string;
   cityId: string;
@@ -23,6 +33,10 @@ export interface POI {
   osmId?: string;
   wikidataId?: string;
   dataSources?: string[];
+  sourceRefs?: DataSourceReference[];
+  verificationStatus?: 'verified' | 'open-data' | 'needs-review';
+  priceStatus?: 'live' | 'reference' | 'estimated' | 'unknown' | 'needs-review';
+  imageStatus?: 'verified' | 'placeholder' | 'user-uploaded';
   imageVerified?: boolean;
   imagePlaceholder?: boolean;
   reviews?: Review[];
@@ -58,4 +72,7 @@ export interface Review {
   content: string;
   date: string;
   likes: number;
+  userId?: number;
+  sourceUrl?: string;
+  isSynthetic?: boolean;
 }

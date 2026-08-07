@@ -15,6 +15,249 @@ if (!fs.existsSync(databaseFile)) {
   fs.copyFileSync(seedDatabaseFile, databaseFile);
 }
 
+const publicSourceCatalog = [
+  {
+    id: 'openstreetmap',
+    name: 'OpenStreetMap',
+    license: 'ODbL 1.0',
+    url: 'https://www.openstreetmap.org/copyright',
+    usage: '地点名称、分类、坐标、地址与开放时间',
+  },
+  {
+    id: 'wikidata',
+    name: 'Wikidata',
+    license: 'CC0 1.0',
+    url: 'https://www.wikidata.org/wiki/Wikidata:Licensing',
+    usage: '地点实体关联与结构化说明',
+  },
+  {
+    id: 'wikimedia-commons',
+    name: 'Wikimedia Commons',
+    license: '按文件页面标注',
+    url: 'https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia',
+    usage: '可追溯的地点实景图片',
+  },
+  {
+    id: 'editorial',
+    name: '站内编辑数据',
+    license: '站内维护',
+    url: '',
+    usage: '人工整理的基础介绍与行程估算',
+  },
+  {
+    id: 'community',
+    name: '游客贡献',
+    license: '用户授权展示',
+    url: '',
+    usage: '游客上传的图片和评价',
+  },
+];
+
+const migratePublicDatabase = () => {
+  const database = JSON.parse(fs.readFileSync(databaseFile, 'utf8').replace(/^\uFEFF/, ''));
+  const now = new Date().toISOString();
+  const publicCollections = ['spots', 'hotels', 'restaurants'];
+  const renamedPoiIds = new Map();
+  const renamedCityIds = new Map();
+  let changed = false;
+
+  const cityRecords = Array.isArray(database.cities) ? database.cities : [];
+  const cityUsageCount = (cityId) => publicCollections.reduce((total, collectionName) =>
+    total + (database[collectionName] || []).filter((record) => record.cityId === cityId).length, 0
+  );
+  const cityNameGroups = new Map();
+  for (const city of cityRecords) {
+    const normalizedName = String(city.name || '').normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase('zh-CN');
+    if (!cityNameGroups.has(normalizedName)) cityNameGroups.set(normalizedName, []);
+    cityNameGroups.get(normalizedName).push(city);
+  }
+  const removedCityIds = new Set();
+  for (const duplicates of cityNameGroups.values()) {
+    if (duplicates.length < 2) continue;
+    const canonical = [...duplicates].sort((left, right) => cityUsageCount(right.id) - cityUsageCount(left.id))[0];
+    canonical.aliases = [...new Set([...(canonical.aliases || []), ...duplicates.filter((city) => city.id !== canonical.id).map((city) => city.id)])];
+    for (const duplicate of duplicates) {
+      if (duplicate.id === canonical.id) continue;
+      renamedCityIds.set(duplicate.id, canonical.id);
+      removedCityIds.add(duplicate.id);
+    }
+    changed = true;
+  }
+  if (removedCityIds.size > 0) {
+    database.cities = cityRecords.filter((city) => !removedCityIds.has(city.id));
+    for (const collectionName of publicCollections) {
+      for (const record of database[collectionName] || []) {
+        if (renamedCityIds.has(record.cityId)) record.cityId = renamedCityIds.get(record.cityId);
+      }
+    }
+  }
+
+  for (const collectionName of publicCollections) {
+    const originalRecords = Array.isArray(database[collectionName]) ? database[collectionName] : [];
+    const seenRecords = new Set();
+    const records = originalRecords.filter((record) => {
+      const identity = `${record.cityId}:${record.id}:${String(record.name || '').normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase('zh-CN')}`;
+      if (seenRecords.has(identity)) {
+        changed = true;
+        return false;
+      }
+      seenRecords.add(identity);
+      return true;
+    });
+    if (records.length !== originalRecords.length) database[collectionName] = records;
+    const idGroups = new Map();
+    for (const record of records) {
+      const id = String(record.id || '');
+      if (!idGroups.has(id)) idGroups.set(id, []);
+      idGroups.get(id).push(record);
+    }
+    for (const [oldId, duplicates] of idGroups.entries()) {
+      if (!oldId || duplicates.length < 2) continue;
+      for (const record of duplicates) {
+        const newId = `${record.cityId}-${oldId}`;
+        renamedPoiIds.set(`${record.type}:${record.cityId}:${oldId}`, newId);
+        if (record.id !== newId) {
+          record.id = newId;
+          changed = true;
+        }
+      }
+    }
+  }
+
+  let seedDatabase = null;
+  if (path.resolve(databaseFile) !== path.resolve(seedDatabaseFile) && fs.existsSync(seedDatabaseFile)) {
+    seedDatabase = JSON.parse(fs.readFileSync(seedDatabaseFile, 'utf8').replace(/^\uFEFF/, ''));
+    const mergeCollection = (collectionName) => {
+      const targetRecords = Array.isArray(database[collectionName]) ? database[collectionName] : [];
+      const seedRecords = Array.isArray(seedDatabase[collectionName]) ? seedDatabase[collectionName] : [];
+      const targetById = new Map(targetRecords.map((record) => [String(record.id), record]));
+      for (const seedRecord of seedRecords) {
+        const existing = targetById.get(String(seedRecord.id));
+        if (existing) {
+          if (JSON.stringify(existing) !== JSON.stringify(seedRecord)) {
+            Object.assign(existing, seedRecord);
+            changed = true;
+          }
+        } else {
+          const imported = structuredClone(seedRecord);
+          targetRecords.push(imported);
+          targetById.set(String(imported.id), imported);
+          changed = true;
+        }
+      }
+      database[collectionName] = targetRecords;
+    };
+    mergeCollection('cities');
+    for (const collectionName of publicCollections) mergeCollection(collectionName);
+  }
+
+  const migrateEmbeddedPoiReferences = (value) => {
+    if (!value || typeof value !== 'object') return;
+    if (!Array.isArray(value) && value.cityId && renamedCityIds.has(value.cityId)) {
+      value.cityId = renamedCityIds.get(value.cityId);
+      changed = true;
+    }
+    if (!Array.isArray(value) && value.id && value.province && value.pinyin && renamedCityIds.has(value.id)) {
+      value.id = renamedCityIds.get(value.id);
+      changed = true;
+    }
+    if (!Array.isArray(value) && value.id && value.cityId && value.type) {
+      const replacement = renamedPoiIds.get(`${value.type}:${value.cityId}:${value.id}`);
+      if (replacement) {
+        value.id = replacement;
+        changed = true;
+      }
+    }
+    for (const nested of Object.values(value)) migrateEmbeddedPoiReferences(nested);
+  };
+
+  migrateEmbeddedPoiReferences(database.userGuides);
+  migrateEmbeddedPoiReferences(database.userFavorites);
+
+  for (const collectionName of publicCollections) {
+    for (const poi of database[collectionName] || []) {
+      const sourceNames = Array.isArray(poi.dataSources) ? poi.dataSources : [];
+      const sourceIds = [];
+      if (poi.osmId || sourceNames.some((name) => String(name).includes('OpenStreetMap'))) sourceIds.push('openstreetmap');
+      if (poi.wikidataId || sourceNames.some((name) => String(name).includes('Wikidata'))) sourceIds.push('wikidata');
+      if (sourceNames.some((name) => String(name).includes('Wikimedia')) ||
+          (poi.images || []).some((image) => String(image).includes('wikimedia.org'))) {
+        sourceIds.push('wikimedia-commons');
+      }
+      if (sourceIds.length === 0) sourceIds.push('editorial');
+
+      if (!Array.isArray(poi.sourceRefs) || poi.sourceRefs.length === 0) {
+        poi.sourceRefs = [...new Set(sourceIds)].map((sourceId) => ({
+          sourceId,
+          externalId: sourceId === 'openstreetmap' ? poi.osmId :
+            sourceId === 'wikidata' ? poi.wikidataId : undefined,
+          importedAt: database.dataMetadata?.lastOpenDataEnrichment || now,
+        }));
+        changed = true;
+      }
+
+      if (!poi.verificationStatus) {
+        poi.verificationStatus = sourceIds.includes('openstreetmap') ? 'open-data' : 'needs-review';
+        changed = true;
+      }
+      if (!poi.priceStatus) {
+        poi.priceStatus = poi.priceUnknown ? 'unknown' : poi.priceEstimated ? 'estimated' : 'reference';
+        changed = true;
+      }
+      if (!poi.imageStatus) {
+        poi.imageStatus = poi.imageVerified ? 'verified' : 'placeholder';
+        changed = true;
+      }
+
+      const hasPlatformEvidence = poi.sourceRefs.some((reference) =>
+        ['xiaohongshu', 'douyin', 'dianping'].includes(reference.sourceId) && reference.url
+      );
+      if (!hasPlatformEvidence && Array.isArray(poi.platformTags)) {
+        const cleanedTags = poi.platformTags.map((tag) =>
+          /小红书|抖音|大众点评/.test(String(tag)) ? '网络热度待核验' : tag
+        );
+        poi.platformTags = [...new Set(cleanedTags)];
+        changed = true;
+      }
+
+      if (Array.isArray(poi.reviews)) {
+        for (const review of poi.reviews) {
+          if (!review.userId && !review.sourceUrl && review.isSynthetic !== true) {
+            review.isSynthetic = true;
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+
+  for (const review of database.reviews || []) {
+    if (!review.userId && !review.sourceUrl && review.isSynthetic !== true) {
+      review.isSynthetic = true;
+      changed = true;
+    }
+  }
+
+  if (JSON.stringify(database.dataSources || []) !== JSON.stringify(publicSourceCatalog)) {
+    database.dataSources = publicSourceCatalog;
+    changed = true;
+  }
+  database.dataMetadata = {
+    ...(database.dataMetadata || {}),
+    schemaVersion: 2,
+    sourcePolicy: '仅持久化开放许可、站内编辑、用户授权或商业授权的数据；地图商业 API 结果不直接入库。',
+    publicSeedUpdatedAt: seedDatabase?.dataMetadata?.lastOpenDataEnrichment ||
+      database.dataMetadata?.publicSeedUpdatedAt,
+    lastSchemaMigration: database.dataMetadata?.schemaVersion === 2
+      ? database.dataMetadata?.lastSchemaMigration
+      : now,
+  };
+
+  if (changed) fs.writeFileSync(databaseFile, `${JSON.stringify(database, null, 2)}\n`, 'utf8');
+};
+
+migratePublicDatabase();
+
 const router = jsonServer.router(databaseFile);
 if (!Array.isArray(router.db.get('visitorPhotos').value())) {
   router.db.set('visitorPhotos', []).write();
@@ -166,6 +409,31 @@ server.use(jsonServer.bodyParser);
 
 server.get('/health', (_req, res) => {
   res.json({ ok: true, database: path.basename(databaseFile), time: new Date().toISOString() });
+});
+
+server.get('/data-status', (_req, res) => {
+  const cities = router.db.get('cities').value() || [];
+  const spots = router.db.get('spots').value() || [];
+  const hotels = router.db.get('hotels').value() || [];
+  const restaurants = router.db.get('restaurants').value() || [];
+  const coverage = (items) => new Set(items.map((item) => item.cityId)).size;
+  const completeCityIds = new Set(cities.map((city) => city.id).filter((cityId) =>
+    spots.some((item) => item.cityId === cityId) &&
+    hotels.some((item) => item.cityId === cityId) &&
+    restaurants.some((item) => item.cityId === cityId)
+  ));
+  res.json({
+    schemaVersion: router.db.get('dataMetadata.schemaVersion').value() || 1,
+    generatedAt: new Date().toISOString(),
+    totals: { cities: cities.length, spots: spots.length, hotels: hotels.length, restaurants: restaurants.length },
+    coverage: {
+      spots: coverage(spots),
+      hotels: coverage(hotels),
+      restaurants: coverage(restaurants),
+      completeCities: completeCityIds.size,
+    },
+    metadata: router.db.get('dataMetadata').value() || {},
+  });
 });
 
 server.post('/auth/register', (req, res) => {
