@@ -11,4 +11,8 @@ export interface City {
   bestSeason: string;
   latitude: number;
   longitude: number;
+  imageAttribution?: string;
+  coordinateSource?: string;
+  coordinateSourceId?: string;
+  coordinateVerifiedAt?: string;
 }

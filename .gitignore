@@ -18,6 +18,9 @@ dist-ssr
 # Runtime data contains accounts, avatars, trips, uploads, and comments.
 server/db.json
 server/data/
+server/data-quality-report*.json
+server/enrichment-report.json
+server/db.enriched.json
 
 # Editor directories and files
 .vscode/*

@@ -4,47 +4,22 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const serverDir = path.resolve(scriptDir, '..');
-const inputPath = path.join(serverDir, process.env.INPUT_DB || 'db.json');
-const outputPath = path.join(serverDir, 'db.enriched.json');
-const reportPath = path.join(serverDir, 'enrichment-report.json');
+const inputPath = path.join(serverDir, process.env.INPUT_DB || 'db.seed.json');
+const outputPath = path.join(serverDir, process.env.OUTPUT_DB || 'db.enriched.json');
+const reportPath = path.join(serverDir, process.env.REPORT_FILE || 'enrichment-report.json');
 
-const allTargets = [
-  ['shanghai', 31.2304, 121.4737],
-  ['tianjin', 39.0842, 117.2009],
-  ['ningbo', 29.8683, 121.5440],
-  ['wuxi', 31.4912, 120.3119],
-  ['quanzhou', 24.8741, 118.6758],
-  ['nanchang', 28.6820, 115.8579],
-  ['haikou', 20.0444, 110.1999],
-  ['zhuhai', 22.2710, 113.5767],
-  ['fushan', 23.0218, 113.1219],
-  ['nanning', 22.8170, 108.3665],
-  ['leshan', 29.5521, 103.7660],
-  ['xining', 36.6171, 101.7782],
-  ['yinchuan', 38.4872, 106.2309],
-  ['yantai', 37.4639, 121.4479],
-  ['weihai', 37.5091, 122.1164],
-  ['taian', 36.2001, 117.0870],
-  ['yichang', 30.6918, 111.2865],
-  ['zhangye', 38.9270, 100.4494],
-  ['jiuquan', 39.7321, 98.4941],
-  ['qinhuangdao', 39.9354, 119.5977],
-  ['chengde', 40.9520, 117.9634],
-  ['beihai', 21.4733, 109.1198],
-  ['chaozhou', 23.6573, 116.6226],
-  ['shaoxing', 30.0000, 120.5833],
-  ['jiaxing', 30.7469, 120.7555],
-  ['hefei', 31.8206, 117.2272],
-];
-const requestedCityId = process.env.TARGET_CITY_ID;
+const requestedCityIds = new Set(
+  [process.env.TARGET_CITY_ID, ...(process.env.TARGET_CITY_IDS || '').split(',')]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean)
+);
 const targetOffset = Number.parseInt(process.env.TARGET_OFFSET || '0', 10);
-const targetLimit = Number.parseInt(process.env.TARGET_LIMIT || String(allTargets.length), 10);
-const targets = requestedCityId
-  ? allTargets.filter(([cityId]) => cityId === requestedCityId)
-  : allTargets.slice(targetOffset, targetOffset + targetLimit);
+const targetLimit = Number.parseInt(process.env.TARGET_LIMIT || '5', 10);
+const onlyMissing = process.env.ONLY_MISSING !== 'false';
 const spotLimit = Number.parseInt(process.env.SPOT_LIMIT || '16', 10);
 const hotelLimit = Number.parseInt(process.env.HOTEL_LIMIT || '12', 10);
 const restaurantLimit = Number.parseInt(process.env.RESTAURANT_LIMIT || '18', 10);
+const requestDelayMs = Math.max(1200, Number.parseInt(process.env.REQUEST_DELAY_MS || '1500', 10));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const unique = (values) => [...new Set(values.filter(Boolean))];
@@ -153,7 +128,9 @@ const selectElements = (elements, predicate, limit, cityLat, cityLon, category) 
     const name = getName(tags);
     const coords = getCoordinates(element);
     if (!name || !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) continue;
-    const key = name.toLocaleLowerCase('zh-CN');
+    const key = tags.wikidata
+      ? `wikidata:${tags.wikidata}`
+      : name.normalize('NFKC').replace(/\s+/g, '').toLocaleLowerCase('zh-CN');
     const current = byName.get(key);
     if (!current || qualityScore(element, category, cityLat, cityLon) > qualityScore(current, category, cityLat, cityLon)) {
       byName.set(key, element);
@@ -170,7 +147,7 @@ const fetchWikidata = async (ids) => {
     const batch = ids.slice(index, index + 40);
     const url = new URL('https://www.wikidata.org/w/api.php');
     url.search = new URLSearchParams({
-      action: 'wbgetentities', ids: batch.join('|'), props: 'claims|descriptions',
+      action: 'wbgetentities', ids: batch.join('|'), props: 'labels|claims|descriptions',
       languages: 'zh|en', format: 'json', origin: '*',
     });
     const response = await fetch(url, { headers: { 'User-Agent': 'TravelGuideAppDataEnricher/1.0' } });
@@ -178,22 +155,54 @@ const fetchWikidata = async (ids) => {
     const data = await response.json();
     for (const [id, entity] of Object.entries(data.entities || {})) {
       const image = entity.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+      const label = entity.labels?.zh?.value || entity.labels?.en?.value;
       const description = entity.descriptions?.zh?.value || entity.descriptions?.en?.value;
-      output.set(id, { image, description });
+      output.set(id, { image, label, description });
     }
     await sleep(250);
   }
   return output;
 };
 
-const commonsImageUrl = (fileName) => fileName
-  ? `https://commons.wikimedia.org/wiki/Special:Redirect/file/${encodeURIComponent(fileName.replace(/^File:/i, '').replace(/ /g, '_'))}?width=1280`
-  : null;
+const commonsFileName = (tags, wikidataInfo) => {
+  if (tags.wikimedia_commons?.startsWith('File:')) return tags.wikimedia_commons.replace(/^File:/i, '');
+  return wikidataInfo?.image || null;
+};
 
-const directImage = (tags, wikidataInfo) => {
-  if (/^https?:\/\//.test(tags.image || '')) return tags.image;
-  if (tags.wikimedia_commons?.startsWith('File:')) return commonsImageUrl(tags.wikimedia_commons);
-  return commonsImageUrl(wikidataInfo?.image);
+const stripHtml = (value) => safeText(String(value || '').replace(/<[^>]*>/g, ' '));
+
+const fetchCommonsMetadata = async (fileNames) => {
+  const output = new Map();
+  for (let index = 0; index < fileNames.length; index += 25) {
+    const batch = fileNames.slice(index, index + 25);
+    const url = new URL('https://commons.wikimedia.org/w/api.php');
+    url.search = new URLSearchParams({
+      action: 'query',
+      format: 'json',
+      origin: '*',
+      prop: 'imageinfo',
+      iiprop: 'url|extmetadata',
+      iiurlwidth: '1280',
+      titles: batch.map((name) => `File:${name}`).join('|'),
+    });
+    const response = await fetch(url, { headers: { 'User-Agent': 'TravelGuideAppDataEnricher/1.1' } });
+    if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
+    const data = await response.json();
+    for (const page of Object.values(data.query?.pages || {})) {
+      const imageInfo = page.imageinfo?.[0];
+      if (!imageInfo?.thumburl && !imageInfo?.url) continue;
+      const fileName = String(page.title || '').replace(/^File:/i, '');
+      const metadata = imageInfo.extmetadata || {};
+      output.set(fileName, {
+        url: imageInfo.thumburl || imageInfo.url,
+        pageUrl: imageInfo.descriptionurl,
+        license: safeText(metadata.LicenseShortName?.value || metadata.UsageTerms?.value || '请查看文件页面'),
+        attribution: stripHtml(metadata.Artist?.value || metadata.Credit?.value || ''),
+      });
+    }
+    await sleep(250);
+  }
+  return output;
 };
 
 const baseTags = (tags) => unique([
@@ -204,11 +213,11 @@ const baseTags = (tags) => unique([
 const elementId = (cityId, category, element) =>
   `${cityId}-open-${category}-${element.type}-${element.id}`;
 
-const createPoi = ({ city, category, element, wikidataInfo }) => {
+const createPoi = ({ city, category, element, wikidataInfo, commonsInfo }) => {
   const tags = element.tags || {};
   const coords = getCoordinates(element);
-  const name = getName(tags);
-  const exactImage = directImage(tags, wikidataInfo);
+  const name = safeText(wikidataInfo?.label || getName(tags));
+  const exactImage = commonsInfo?.url || null;
   // 只有可追溯到地点本身的图片才入库。没有可信图片时保留为空，
   // 前端会显示带地点名称的专属占位图，避免拿城市图或通用图冒充实景。
   const images = unique([exactImage]);
@@ -216,6 +225,28 @@ const createPoi = ({ city, category, element, wikidataInfo }) => {
     tags['description:zh'] || tags.description || wikidataInfo?.description ||
     `${name}是${city.name}的${category === 'spot' ? '旅行参观点' : category === 'hotel' ? '住宿选择' : '餐饮选择'}，具体开放和消费信息请在出行前再次确认。`
   );
+  const importedAt = new Date().toISOString();
+  const sourceRefs = [
+    {
+      sourceId: 'openstreetmap',
+      externalId: `${element.type}/${element.id}`,
+      url: `https://www.openstreetmap.org/${element.type}/${element.id}`,
+      importedAt,
+    },
+    ...(tags.wikidata ? [{
+      sourceId: 'wikidata',
+      externalId: tags.wikidata,
+      url: `https://www.wikidata.org/wiki/${tags.wikidata}`,
+      importedAt,
+    }] : []),
+    ...(exactImage ? [{
+      sourceId: 'wikimedia-commons',
+      url: commonsInfo?.pageUrl,
+      license: commonsInfo?.license,
+      attribution: commonsInfo?.attribution,
+      importedAt,
+    }] : []),
+  ];
   const common = {
     id: elementId(city.id, category, element),
     cityId: city.id,
@@ -236,6 +267,11 @@ const createPoi = ({ city, category, element, wikidataInfo }) => {
     osmId: `${element.type}/${element.id}`,
     wikidataId: tags.wikidata || undefined,
     dataSources: ['OpenStreetMap', ...(tags.wikidata ? ['Wikidata'] : []), ...(exactImage ? ['Wikimedia Commons'] : [])],
+    sourceRefs,
+    verificationStatus: 'open-data',
+    imageVerified: Boolean(exactImage),
+    imagePlaceholder: !exactImage,
+    imageStatus: exactImage ? 'verified' : 'placeholder',
   };
 
   if (category === 'spot') {
@@ -244,6 +280,7 @@ const createPoi = ({ city, category, element, wikidataInfo }) => {
       ...common,
       price: 0,
       priceUnknown: true,
+      priceStatus: 'unknown',
       duration: tags.tourism === 'theme_park' ? 300 : isMuseum ? 180 : tags.tourism === 'viewpoint' ? 90 : 120,
     };
   }
@@ -252,18 +289,32 @@ const createPoi = ({ city, category, element, wikidataInfo }) => {
     return {
       ...common,
       price: Number.isFinite(stars) ? 120 + stars * 140 : 360,
+      priceStatus: 'estimated',
       starRating: Number.isFinite(stars) ? stars : undefined,
     };
   }
   return {
     ...common,
     price: 90,
+    priceStatus: 'estimated',
     cuisine: tags.cuisine ? tags.cuisine.split(';').join('、') : '当地餐饮',
     signatureDishes: [],
   };
 };
 
-const db = JSON.parse(await readFile(inputPath, 'utf8'));
+const db = JSON.parse((await readFile(inputPath, 'utf8')).replace(/^\uFEFF/, ''));
+const spotCityIds = new Set((db.spots || []).map((poi) => poi.cityId));
+const hotelCityIds = new Set((db.hotels || []).map((poi) => poi.cityId));
+const restaurantCityIds = new Set((db.restaurants || []).map((poi) => poi.cityId));
+const targetCandidates = (db.cities || []).filter((city) => {
+  if (requestedCityIds.size > 0 && !requestedCityIds.has(city.id)) return false;
+  if (onlyMissing && requestedCityIds.size === 0 &&
+      spotCityIds.has(city.id) && hotelCityIds.has(city.id) && restaurantCityIds.has(city.id)) return false;
+  return Number.isFinite(Number(city.latitude)) && Number.isFinite(Number(city.longitude));
+});
+const targets = targetCandidates
+  .slice(targetOffset, targetOffset + targetLimit)
+  .map((city) => [city.id, Number(city.latitude), Number(city.longitude)]);
 const cityById = new Map(db.cities.map((city) => [city.id, city]));
 const collected = [];
 const failures = [];
@@ -282,7 +333,7 @@ for (const [cityId, latitude, longitude] of targets) {
     const restaurants = selectElements(elements, isRestaurant, restaurantLimit, latitude, longitude, 'restaurant');
     collected.push({ city, latitude, longitude, spots, hotels, restaurants });
     console.log(`${city.name}: 景点 ${spots.length} / 住宿 ${hotels.length} / 餐饮 ${restaurants.length}`);
-    await sleep(900);
+    await sleep(requestDelayMs);
   } catch (error) {
     failures.push({ cityId, error: error.message });
     console.error(`${city.name}: ${error.message}`);
@@ -293,6 +344,12 @@ const wikidataIds = unique(collected.flatMap((entry) =>
   [...entry.spots, ...entry.hotels, ...entry.restaurants].map((element) => element.tags?.wikidata)
 ));
 const wikidata = await fetchWikidata(wikidataIds);
+const commonsFileNames = unique(collected.flatMap((entry) =>
+  [...entry.spots, ...entry.hotels, ...entry.restaurants].map((element) =>
+    commonsFileName(element.tags || {}, wikidata.get(element.tags?.wikidata))
+  )
+));
+const commonsMetadata = await fetchCommonsMetadata(commonsFileNames);
 
 const existingKeys = {
   spots: new Set(db.spots.map((poi) => `${poi.cityId}:${poi.name}`)),
@@ -314,6 +371,9 @@ for (const entry of collected) {
       const poi = createPoi({
         city: entry.city, category, element,
         wikidataInfo: wikidata.get(element.tags?.wikidata),
+        commonsInfo: commonsMetadata.get(
+          commonsFileName(element.tags || {}, wikidata.get(element.tags?.wikidata))
+        ),
       });
       const key = `${poi.cityId}:${poi.name}`;
       if (!existingKeys[collectionName].has(key)) {
@@ -329,10 +389,19 @@ db.hotels.push(...additions.hotels);
 db.restaurants.push(...additions.restaurants);
 db.dataMetadata = {
   ...(db.dataMetadata || {}),
+  schemaVersion: 2,
   lastOpenDataEnrichment: new Date().toISOString(),
   sources: ['OpenStreetMap (ODbL)', 'Wikidata (CC0)', 'Wikimedia Commons (per-file license)'],
+  sourcePolicy: '仅持久化开放许可、站内编辑、用户授权或商业授权的数据；地图商业 API 结果不直接入库。',
   note: '开放数据条目的评分为未评分，价格与游览时长为规划估算值，出行前需核验。',
 };
+db.dataSources = [
+  { id: 'openstreetmap', name: 'OpenStreetMap', license: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
+  { id: 'wikidata', name: 'Wikidata', license: 'CC0 1.0', url: 'https://www.wikidata.org/wiki/Wikidata:Licensing' },
+  { id: 'wikimedia-commons', name: 'Wikimedia Commons', license: '按文件页面标注', url: 'https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia' },
+  { id: 'editorial', name: '站内编辑数据', license: '站内维护', url: '' },
+  { id: 'community', name: '游客贡献', license: '用户授权展示', url: '' },
+];
 
 await writeFile(outputPath, `${JSON.stringify(db, null, 2)}\n`, 'utf8');
 const report = {
