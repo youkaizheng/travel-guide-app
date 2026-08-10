@@ -1,363 +1,196 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { MapPin, Navigation, LocateFixed } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Building2, ChevronLeft, LocateFixed, MapPin, Navigation, Route, Utensils, CloudSun, Plus } from 'lucide-react';
 import { useGuideStore } from '../../stores/useGuideStore';
-import { Header } from '../../components/layout/Header';
-import { PageContainer } from '../../components/layout/PageContainer';
 import { useAmapLoader } from '../../hooks/useAmapLoader';
+import type { POI } from '../../types/poi';
+import { fetchAllPOIs } from '../../api/server';
 
-const SNAP = {
-  collapsed: 180,
-  half: 0.5,
-  full: 0.85,
+const DAY_COLORS = ['#ff6b35', '#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa'];
+
+type MapStop = { poi: POI; day: number; order: number; time: string; label: string };
+type SegmentSummary = { day: number; from: string; to: string; distanceKm: number; durationMinutes: number; mode: '步行' | '驾车'; estimated: boolean };
+
+const distanceKm = (a: POI, b: POI) => {
+  const rad = (value: number) => value * Math.PI / 180;
+  const dLat = rad(b.latitude - a.latitude);
+  const dLng = rad(b.longitude - a.longitude);
+  const q = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
+};
+
+const typeMeta = (poi: POI, label: string) => {
+  if (poi.type === 'restaurant') return { name: '餐饮', icon: '餐', color: '#f59e0b' };
+  if (poi.type === 'hotel') return { name: /民宿|客栈|青旅/.test(`${poi.name}${poi.tags.join('')}`) ? '民宿' : '酒店', icon: /民宿|客栈|青旅/.test(`${poi.name}${poi.tags.join('')}`) ? '宿' : '酒', color: '#8b5cf6' };
+  return { name: label || '景点', icon: '景', color: '#0ea5e9' };
 };
 
 export const MapPage: React.FC = () => {
   const navigate = useNavigate();
-  const guide = useGuideStore((state) => state.generatedGuide);
+  const location = useLocation();
+  const { tripId } = useParams();
+  const generatedGuide = useGuideStore((state) => state.generatedGuide);
+  const savedGuides = useGuideStore((state) => state.savedGuides);
+  const loadSavedGuide = useGuideStore((state) => state.loadSavedGuide);
+  const setPoiStatus = useGuideStore((state) => state.setPoiStatus);
+  const updateCurrentGuide = useGuideStore((state) => state.updateCurrentGuide);
+  const poiStatuses = useGuideStore((state) => state.poiStatuses);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
   const { loaded, loading, error } = useAmapLoader();
-  const [locating, setLocating] = useState(false);
-  const [locationInfo, setLocationInfo] = useState<{ lng: number; lat: number; addr?: string } | null>(null);
-
-  // Sheet: 0=collapsed, 1=half, 2=full
-  const [snapIndex, setSnapIndex] = useState(0);
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const startY = useRef(0);
-  const startSnap = useRef(0);
-  const dragging = useRef(false);
-  const listScrollRef = useRef<HTMLDivElement>(null);
-
-  const allPOIs = guide?.dayPlans.flatMap((day) =>
-    day.slots.map((s) => s.poi)
-  ) ?? [];
-  const uniquePOIs = Array.from(
-    new Map(allPOIs.map((p) => [p.id, p])).values()
-  );
-
-  const getSheetHeight = (idx: number) => {
-    const vh = window.innerHeight;
-    if (idx === 0) return SNAP.collapsed;
-    if (idx === 1) return vh * SNAP.half;
-    return vh * SNAP.full;
-  };
-
-  const snapTo = useCallback((idx: number) => {
-    const clamped = Math.max(0, Math.min(2, idx));
-    setSnapIndex(clamped);
-  }, []);
-
-  // Touch handlers for the drag handle area
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    dragging.current = true;
-    startY.current = e.touches[0].clientY;
-    startSnap.current = snapIndex;
-    if (sheetRef.current) {
-      sheetRef.current.style.transition = 'none';
-    }
-  }, [snapIndex]);
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!dragging.current || !sheetRef.current) return;
-    const delta = startY.current - e.touches[0].clientY; // positive = drag up
-    const baseH = getSheetHeight(startSnap.current);
-    const newH = Math.max(SNAP.collapsed * 0.5, Math.min(window.innerHeight * 0.95, baseH + delta));
-    sheetRef.current.style.height = `${newH}px`;
-
-    // Update list scrollable area
-    if (listScrollRef.current) {
-      listScrollRef.current.style.height = `${newH - 32}px`;
-    }
-  }, []);
-
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    if (!dragging.current || !sheetRef.current) return;
-    dragging.current = false;
-    sheetRef.current.style.transition = 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)';
-
-    const endY = e.changedTouches[0].clientY;
-    const delta = startY.current - endY;
-    const baseH = getSheetHeight(startSnap.current);
-    const currentH = baseH + delta;
-    const vh = window.innerHeight;
-
-    // Determine snap target based on current height
-    if (delta < -40) {
-      // Dragged down
-      if (startSnap.current === 2) snapTo(1);
-      else if (startSnap.current === 1) snapTo(0);
-      else snapTo(0);
-    } else if (delta > 40) {
-      // Dragged up
-      if (startSnap.current === 0) snapTo(1);
-      else if (startSnap.current === 1) snapTo(2);
-      else snapTo(2);
-    } else {
-      // Small movement - snap based on position
-      const halfH = vh * SNAP.half;
-      const fullH = vh * SNAP.full;
-      if (currentH < (SNAP.collapsed + halfH) / 2) snapTo(0);
-      else if (currentH < (halfH + fullH) / 2) snapTo(1);
-      else snapTo(2);
-    }
-  }, [snapTo]);
-
-  const locateMe = useCallback(() => {
-    if (!window.AMap || !mapRef.current) return;
-    setLocating(true);
-
-    const geolocation = new window.AMap.Geolocation({
-      enableHighAccuracy: true,
-      timeout: 10000,
-    });
-
-    geolocation.getCurrentPosition(
-      (status: string, result: any) => {
-        setLocating(false);
-        if (status === 'complete' && result.position) {
-          const pos = result.position;
-          mapRef.current.setCenter(pos);
-          mapRef.current.setZoom(15);
-          const marker = new window.AMap.Marker({
-            position: pos,
-            content: `<div style="width:16px;height:16px;background:#00d4ff;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,212,255,0.5);"></div>`,
-            offset: new window.AMap.Pixel(-8, -8),
-          });
-          mapRef.current.add(marker);
-          setLocationInfo({
-            lng: pos.getLng(),
-            lat: pos.getLat(),
-            addr: result.formattedAddress || '已定位',
-          });
-        } else if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              const lnglat = new window.AMap.LngLat(pos.coords.longitude, pos.coords.latitude);
-              mapRef.current.setCenter(lnglat);
-              mapRef.current.setZoom(15);
-              const marker = new window.AMap.Marker({
-                position: lnglat,
-                content: `<div style="width:16px;height:16px;background:#00d4ff;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,212,255,0.5);"></div>`,
-                offset: new window.AMap.Pixel(-8, -8),
-              });
-              mapRef.current.add(marker);
-              setLocationInfo({ lng: pos.coords.longitude, lat: pos.coords.latitude });
-            },
-            () => alert('定位失败，请检查浏览器定位权限')
-          );
-        }
-      }
-    );
-  }, []);
-
-  const openNavigation = (poi: { longitude?: number; latitude?: number; name: string }) => {
-    if (!poi.longitude || !poi.latitude) return;
-    const webUrl = `https://uri.amap.com/navigation?to=${poi.longitude},${poi.latitude},${encodeURIComponent(poi.name)}&mode=car&coordinate=gaode&callnative=1`;
-    window.location.href = webUrl;
-  };
+  const [selectedDay, setSelectedDay] = useState(0);
+  const [selectedStop, setSelectedStop] = useState<MapStop | null>(null);
+  const [segments, setSegments] = useState<SegmentSummary[]>([]);
+  const [usingEstimate, setUsingEstimate] = useState(false);
+  const [weather, setWeather] = useState<{ weather: string; temperature: string; windDirection?: string } | null>(null);
+  const [nearby, setNearby] = useState<POI[]>([]);
+  const readOnly = location.pathname.startsWith('/share/');
 
   useEffect(() => {
-    if (!loaded || !mapContainerRef.current || !window.AMap || uniquePOIs.length === 0) return;
+    if (!tripId || generatedGuide?.id === tripId) return;
+    const saved = savedGuides.find((item) => item.guide.id === tripId);
+    if (saved) loadSavedGuide(saved);
+  }, [tripId, generatedGuide?.id, savedGuides, loadSavedGuide]);
 
-    const firstPoi = uniquePOIs[0];
-    let centerLng = 116.397428;
-    let centerLat = 39.90923;
-    if (firstPoi?.longitude && firstPoi?.latitude) {
-      centerLng = firstPoi.longitude;
-      centerLat = firstPoi.latitude;
-    }
+  const guide = generatedGuide && (!tripId || generatedGuide.id === tripId) ? generatedGuide : null;
+  const dayStops = useMemo(() => (guide?.dayPlans || []).map((day) => ({
+    day: day.day,
+    stops: day.slots.filter((slot) => slot?.poi?.latitude && slot?.poi?.longitude).map((slot, index) => ({ poi: slot.poi, day: day.day, order: index + 1, time: slot.time, label: slot.label })),
+  })), [guide]);
+  const visibleDays = useMemo(() => selectedDay === 0 ? dayStops : dayStops.filter((item) => item.day === selectedDay), [dayStops, selectedDay]);
 
-    const map = new window.AMap.Map(mapContainerRef.current, {
-      zoom: 12,
-      center: [centerLng, centerLat],
-      scrollWheel: true,
+  useEffect(() => {
+    if (!loaded || !guide || !window.AMap?.Weather) return;
+    new window.AMap.Weather().getLive(guide.cityName, (status: string, data: any) => {
+      if (status === 'complete') setWeather({ weather: data.weather, temperature: data.temperature, windDirection: data.windDirection });
     });
+  }, [loaded, guide]);
+
+  useEffect(() => {
+    if (!selectedStop || !guide) { setNearby([]); return; }
+    const plannedIds = new Set(dayStops.flatMap((day) => day.stops.map((stop) => stop.poi.id)));
+    fetchAllPOIs().then((items) => setNearby(items
+      .filter((poi) => poi.cityId === guide.cityId && !plannedIds.has(poi.id) && poi.latitude && poi.longitude && distanceKm(selectedStop.poi, poi) <= 3)
+      .sort((a, b) => distanceKm(selectedStop.poi, a) - distanceKm(selectedStop.poi, b) || b.rating - a.rating)
+      .slice(0, 3))).catch(() => setNearby([]));
+  }, [selectedStop, guide, dayStops]);
+
+  useEffect(() => {
+    if (!loaded || !guide || !mapContainerRef.current || !window.AMap || dayStops.length === 0) return;
+    let cancelled = false;
+    const first = dayStops[0]?.stops[0]?.poi;
+    const map = new window.AMap.Map(mapContainerRef.current, { zoom: 12, center: first ? [first.longitude, first.latitude] : [116.397428, 39.90923], scrollWheel: true });
     mapRef.current = map;
+    const overlays: any[] = [];
+    const summaries: SegmentSummary[] = [];
+    let fallbackUsed = false;
 
-    const markers: any[] = [];
-    uniquePOIs.forEach((poi) => {
-      if (!poi.longitude || !poi.latitude) return;
+    const aggregate = new Map<string, MapStop[]>();
+    visibleDays.flatMap((item) => item.stops).forEach((stop) => aggregate.set(stop.poi.id, [...(aggregate.get(stop.poi.id) || []), stop]));
+    aggregate.forEach((occurrences) => {
+      const stop = occurrences[0];
+      const days = [...new Set(occurrences.map((item) => item.day))];
+      const dayText = days.length > 1 ? `D${days[0]}–D${days[days.length - 1]}` : `D${stop.day}-${stop.order}`;
+      const meta = typeMeta(stop.poi, stop.label);
       const marker = new window.AMap.Marker({
-        position: [poi.longitude, poi.latitude],
-        title: poi.name,
-        label: {
-          content: `<div style="color:#fff;font-size:12px;background:rgba(124,58,237,0.9);padding:4px 8px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;">${poi.name}</div>`,
-          direction: 'top',
-          offset: new window.AMap.Pixel(0, -5),
-        },
+        position: [stop.poi.longitude, stop.poi.latitude],
+        title: stop.poi.name,
+        content: `<div style="display:flex;align-items:center;gap:4px"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${meta.color};border:2px solid white;box-shadow:0 3px 10px #0007"><b style="transform:rotate(45deg);font-size:11px;color:white">${meta.icon}</b></span><b style="padding:3px 6px;border-radius:7px;background:#111827e8;color:white;font-size:11px;white-space:nowrap">${dayText} ${stop.poi.name}</b></div>`,
+        offset: new window.AMap.Pixel(-15, -30),
       });
-      marker.on('click', () => navigate(`/poi/${poi.id}`));
+      marker.on('click', () => setSelectedStop(stop));
       map.add(marker);
-      markers.push(marker);
+      overlays.push(marker);
     });
 
-    if (markers.length > 1) {
-      map.setFitView(markers, false, [60, 60, 60, 300]);
-    }
+    const drawFallback = (from: POI, to: POI, color: string) => {
+      fallbackUsed = true;
+      const line = new window.AMap.Polyline({ path: [[from.longitude, from.latitude], [to.longitude, to.latitude]], strokeColor: color, strokeWeight: 5, strokeOpacity: 0.8, strokeStyle: 'dashed', showDir: true });
+      map.add(line); overlays.push(line);
+    };
 
-    return () => { mapRef.current = null; };
-  }, [loaded, uniquePOIs, navigate]);
+    const routePromises: Promise<void>[] = [];
+    visibleDays.forEach(({ day, stops }) => {
+      for (let index = 0; index < stops.length - 1; index += 1) {
+        const from = stops[index].poi;
+        const to = stops[index + 1].poi;
+        const km = distanceKm(from, to);
+        const walking = km <= 1.5;
+        const color = DAY_COLORS[(day - 1) % DAY_COLORS.length];
+        routePromises.push(new Promise((resolve) => {
+          const Service = walking ? window.AMap.Walking : window.AMap.Driving;
+          if (!Service) {
+            drawFallback(from, to, color);
+            summaries.push({ day, from: from.name, to: to.name, distanceKm: km, durationMinutes: Math.max(1, Math.round(km / (walking ? 4.5 : 25) * 60)), mode: walking ? '步行' : '驾车', estimated: true });
+            resolve(); return;
+          }
+          const service = new Service({ hideMarkers: true, autoFitView: false });
+          service.search([from.longitude, from.latitude], [to.longitude, to.latitude], (status: string, result: any) => {
+            if (cancelled) { resolve(); return; }
+            const route = result?.routes?.[0];
+            const path = route?.steps?.flatMap((step: any) => step.path || []) || [];
+            if (status === 'complete' && path.length > 1) {
+              const line = new window.AMap.Polyline({ path, strokeColor: color, strokeWeight: 6, strokeOpacity: 0.88, showDir: true, lineJoin: 'round' });
+              map.add(line); overlays.push(line);
+              summaries.push({ day, from: from.name, to: to.name, distanceKm: (route.distance || km * 1000) / 1000, durationMinutes: Math.max(1, Math.round((route.time || km / (walking ? 4.5 : 25) * 3600) / 60)), mode: walking ? '步行' : '驾车', estimated: false });
+            } else {
+              drawFallback(from, to, color);
+              summaries.push({ day, from: from.name, to: to.name, distanceKm: km, durationMinutes: Math.max(1, Math.round(km / (walking ? 4.5 : 25) * 60)), mode: walking ? '步行' : '驾车', estimated: true });
+            }
+            resolve();
+          });
+        }));
+      }
+    });
 
-  if (!guide) {
-    return (
-      <PageContainer className="flex flex-col items-center justify-center">
-        <MapPin size={48} className="text-text-muted mx-auto mb-4" />
-        <p className="text-text-muted mb-4">请先生成攻略</p>
-        <motion.button whileTap={{ scale: 0.96 }} onClick={() => navigate('/search')} className="bg-primary text-white px-6 py-3 rounded-2xl font-medium">
-          去搜索
-        </motion.button>
-      </PageContainer>
-    );
-  }
+    Promise.all(routePromises).then(() => {
+      if (cancelled) return;
+      setSegments([...summaries].sort((a, b) => a.day - b.day));
+      setUsingEstimate(fallbackUsed || summaries.some((item) => item.estimated));
+      if (overlays.length) map.setFitView(overlays, false, [100, 80, 180, 80]);
+    });
 
-  const sheetH = getSheetHeight(snapIndex);
+    return () => { cancelled = true; map.destroy(); mapRef.current = null; };
+  }, [loaded, guide, dayStops, visibleDays]);
+
+  if (!guide) return <div className="relative z-10 flex min-h-screen items-center justify-center text-white/60">正在读取行程…</div>;
+
+  const navigateToPoi = (poi: POI) => navigate(`/poi/${poi.id}`);
+  const openNavigation = (poi: POI) => { window.location.href = `https://uri.amap.com/navigation?to=${poi.longitude},${poi.latitude},${encodeURIComponent(poi.name)}&mode=car&coordinate=gaode&callnative=1`; };
+  const addNearbyToPool = (poi: POI) => {
+    if (readOnly || !guide) return;
+    const existingIds = new Set([...(guide.unscheduledItems || []).map((slot) => slot.poi.id), ...guide.dayPlans.flatMap((day) => day.slots.map((slot) => slot.poi.id))]);
+    if (existingIds.has(poi.id)) return;
+    updateCurrentGuide({ ...guide, unscheduledItems: [...(guide.unscheduledItems || []), { time: '待安排', label: typeMeta(poi, '').name, poi, durationMinutes: poi.duration || 60 }] });
+    setNearby((items) => items.filter((item) => item.id !== poi.id));
+  };
 
   return (
-    <PageContainer padding={false}>
-      <div className="md:hidden"><Header showBack title="地图模式" /></div>
-      <div className="pt-16 md:pt-16 h-screen relative">
-        {/* Map */}
-        <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
-
-        {/* Loading */}
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-surface-dark/80 backdrop-blur-sm" style={{ zIndex: 50 }}>
-            <div className="text-center">
-              <div className="w-8 h-8 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-white/60 text-sm">地图加载中...</p>
-            </div>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ zIndex: 50 }}>
-            <div className="text-center px-4">
-              <MapPin size={48} className="text-red-400 mx-auto mb-4" />
-              <p className="text-red-400 mb-2">地图加载失败</p>
-              <p className="text-sm text-white/40">{error.message}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Control buttons */}
-        <div className="absolute top-20 md:top-4 right-3 flex flex-col gap-2" style={{ zIndex: 100 }}>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={locateMe} disabled={locating}
-            className="w-11 h-11 bg-surface-dark/90 backdrop-blur-xl border border-white/10 rounded-xl flex items-center justify-center shadow-lg disabled:opacity-50">
-            {locating ? <div className="w-5 h-5 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" /> : <LocateFixed size={20} className="text-cyan-400" />}
-          </motion.button>
-          {uniquePOIs[0]?.longitude && uniquePOIs[0]?.latitude && (
-            <motion.button whileTap={{ scale: 0.9 }} onClick={() => openNavigation(uniquePOIs[0])}
-              className="w-11 h-11 bg-surface-dark/90 backdrop-blur-xl border border-white/10 rounded-xl flex items-center justify-center shadow-lg">
-              <Navigation size={20} className="text-purple-400" />
-            </motion.button>
-          )}
+    <div className="relative z-10 h-screen overflow-hidden bg-slate-950 pt-16">
+      <button onClick={() => readOnly ? navigate(-1) : navigate(`/trips/${guide.id}`)} className="absolute left-3 top-20 z-[220] flex items-center gap-1 rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-sm text-white backdrop-blur"><ChevronLeft size={17} />返回行程</button>
+      <aside className="absolute bottom-0 left-0 top-16 z-[150] hidden w-[360px] overflow-y-auto border-r border-white/10 bg-slate-950/95 p-4 pt-16 backdrop-blur-xl lg:block">
+        <h1 className="text-xl font-bold text-white">{guide.title || `${guide.cityName} · ${guide.days}天行程`}</h1>
+        {usingEstimate && <p className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-200">部分路线暂为估算，地点和游览顺序不受影响。</p>}
+        <div className="mt-4 space-y-4">
+          {visibleDays.map(({ day, stops }) => <section key={day}><h2 className="mb-2 font-bold" style={{ color: DAY_COLORS[(day - 1) % DAY_COLORS.length] }}>第{day}天</h2>{stops.map((stop) => <button key={`${day}-${stop.order}`} onClick={() => setSelectedStop(stop)} className="mb-2 flex w-full items-center gap-3 rounded-xl bg-white/5 p-3 text-left"><b className="text-xs text-white">D{day}-{stop.order}</b><span className="min-w-0 flex-1 truncate text-sm text-white/75">{stop.time} · {stop.poi.name}</span></button>)}{segments.filter((segment) => segment.day === day).map((segment) => <div key={`${day}-${segment.from}-${segment.to}`} className="mb-1 flex items-center gap-2 px-2 text-[11px] text-white/35"><Route size={11} />{segment.from} → {segment.to} · {segment.mode} {segment.distanceKm.toFixed(1)}km / {segment.durationMinutes}分钟{segment.estimated ? '（估算）' : ''}</div>)}</section>)}
         </div>
-
-        {/* Location toast */}
-        {locationInfo && (
-          <div className="absolute top-20 md:top-4 left-3 right-16" style={{ zIndex: 100 }}>
-            <div className="bg-surface-dark/90 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 flex items-center gap-2 shadow-lg">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-xs text-white/70 truncate">{locationInfo.addr || '已定位'}</span>
-            </div>
-          </div>
-        )}
-
-        {/* Bottom Sheet */}
-        <div
-          ref={sheetRef}
-          className="absolute bottom-0 left-0 right-0 bg-surface-dark/95 backdrop-blur-xl border-t border-white/10 rounded-t-3xl overflow-hidden"
-          style={{ zIndex: 200, height: `${sheetH}px`, transition: 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)' }}
-        >
-          {/* Drag Handle - touch area */}
-          <div
-            className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing select-none"
-            style={{ touchAction: 'none' }}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onMouseDown={(e) => {
-              dragging.current = true;
-              startY.current = e.clientY;
-              startSnap.current = snapIndex;
-              if (sheetRef.current) sheetRef.current.style.transition = 'none';
-              const onMove = (ev: MouseEvent) => {
-                if (!dragging.current || !sheetRef.current) return;
-                const delta = startY.current - ev.clientY;
-                const baseH = getSheetHeight(startSnap.current);
-                const newH = Math.max(SNAP.collapsed * 0.5, Math.min(window.innerHeight * 0.95, baseH + delta));
-                sheetRef.current.style.height = `${newH}px`;
-                if (listScrollRef.current) listScrollRef.current.style.height = `${newH - 32}px`;
-              };
-              const onUp = (ev: MouseEvent) => {
-                if (!dragging.current || !sheetRef.current) return;
-                dragging.current = false;
-                document.removeEventListener('mousemove', onMove);
-                document.removeEventListener('mouseup', onUp);
-                sheetRef.current.style.transition = 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)';
-                const delta = startY.current - ev.clientY;
-                const baseH = getSheetHeight(startSnap.current);
-                const currentH = baseH + delta;
-                const vh = window.innerHeight;
-                if (delta < -40) {
-                  if (startSnap.current === 2) snapTo(1);
-                  else if (startSnap.current === 1) snapTo(0);
-                  else snapTo(0);
-                } else if (delta > 40) {
-                  if (startSnap.current === 0) snapTo(1);
-                  else if (startSnap.current === 1) snapTo(2);
-                  else snapTo(2);
-                } else {
-                  const halfH = vh * SNAP.half;
-                  const fullH = vh * SNAP.full;
-                  if (currentH < (SNAP.collapsed + halfH) / 2) snapTo(0);
-                  else if (currentH < (halfH + fullH) / 2) snapTo(1);
-                  else snapTo(2);
-                }
-              };
-              document.addEventListener('mousemove', onMove);
-              document.addEventListener('mouseup', onUp);
-            }}
-          >
-            <div className="w-10 h-1 bg-white/30 rounded-full" />
-          </div>
-
-          {/* Scrollable List */}
-          <div
-            ref={listScrollRef}
-            className="overflow-y-auto"
-            style={{ height: `${sheetH - 32}px`, transition: 'height 0.3s cubic-bezier(0.32, 0.72, 0, 1)' }}
-          >
-            <div className="p-4 pb-8">
-              <h3 className="font-bold text-text-primary mb-3">
-                行程路线 ({uniquePOIs.length} 个地点)
-              </h3>
-              <div className="space-y-2">
-                {uniquePOIs.map((poi) => (
-                  <motion.div key={poi.id} className="flex items-center gap-3 p-3 bg-surface rounded-xl">
-                    <motion.div whileTap={{ scale: 0.95 }} onClick={() => navigate(`/poi/${poi.id}`)} className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
-                      <img src={poi.images[0]} alt={poi.name} className="w-12 h-12 rounded-lg object-cover flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-medium text-text-primary text-sm">{poi.name}</div>
-                        <div className="text-xs text-text-muted truncate">{poi.address}</div>
-                      </div>
-                    </motion.div>
-                    {poi.longitude && poi.latitude && (
-                      <motion.button whileTap={{ scale: 0.9 }} onClick={() => openNavigation(poi)}
-                        className="flex-shrink-0 px-3 py-2 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl flex items-center gap-1.5 text-white text-xs font-medium">
-                        <Navigation size={12} /> 导航
-                      </motion.button>
-                    )}
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+      </aside>
+      <div className="absolute left-0 right-0 top-20 z-[210] flex gap-2 overflow-x-auto px-3 pb-2 lg:left-[360px]">
+        <button onClick={() => setSelectedDay(0)} className={`shrink-0 rounded-xl px-4 py-2 text-sm ${selectedDay === 0 ? 'bg-white text-slate-900' : 'bg-slate-950/85 text-white'}`}>全部</button>
+        {dayStops.map(({ day }) => <button key={day} onClick={() => setSelectedDay(day)} style={selectedDay === day ? { backgroundColor: DAY_COLORS[(day - 1) % DAY_COLORS.length] } : undefined} className={`shrink-0 rounded-xl px-4 py-2 text-sm text-white ${selectedDay === day ? '' : 'bg-slate-950/85'}`}>第{day}天</button>)}
       </div>
-    </PageContainer>
+      {weather && <div className="absolute right-3 top-32 z-[210] flex items-center gap-2 rounded-xl bg-slate-950/85 px-3 py-2 text-xs text-white backdrop-blur"><CloudSun size={16} className="text-amber-300" />{guide.cityName} {weather.weather} {weather.temperature}℃</div>}
+      <div ref={mapContainerRef} className="absolute bottom-0 left-0 right-0 top-16 lg:left-[360px]" />
+      {(loading || error) && <div className="absolute inset-0 z-[205] grid place-items-center bg-slate-950/80 text-white">{error ? `地图加载失败：${error.message}` : '正在生成多日路线地图…'}</div>}
+      <div className="absolute bottom-3 right-3 z-[210] hidden flex-wrap gap-2 rounded-xl bg-slate-950/90 p-2 text-xs text-white lg:flex">
+        <span><MapPin size={13} className="inline text-sky-400" /> 景点</span><span><Utensils size={13} className="inline text-amber-400" /> 餐饮</span><span><Building2 size={13} className="inline text-violet-400" /> 酒店/民宿</span><span><Route size={13} className="inline text-cyan-300" /> {segments.length}段路线</span>
+      </div>
+      {selectedStop && <div className="absolute bottom-3 left-3 right-3 z-[230] rounded-2xl border border-white/10 bg-slate-950/95 p-4 text-white shadow-2xl backdrop-blur-xl lg:left-auto lg:w-[390px]">
+        <div className="flex items-start gap-3"><div className="rounded-lg bg-primary px-2 py-1 text-xs font-bold">D{selectedStop.day}-{selectedStop.order}</div><div className="min-w-0 flex-1"><h2 className="truncate font-bold">{selectedStop.poi.name}</h2><p className="mt-1 text-xs text-white/45">{selectedStop.time} · {typeMeta(selectedStop.poi, selectedStop.label).name} · 约{selectedStop.poi.duration || 60}分钟</p></div></div>
+        <div className={`mt-3 grid ${readOnly ? 'grid-cols-2' : 'grid-cols-3'} gap-2 text-xs`}><button onClick={() => navigateToPoi(selectedStop.poi)} className="rounded-xl bg-white/10 py-2">地点详情</button>{!readOnly && <button onClick={() => setPoiStatus(selectedStop.poi.id, poiStatuses[selectedStop.poi.id] === 'completed' ? 'pending' : 'completed')} className="rounded-xl bg-emerald-500/20 py-2 text-emerald-300">{poiStatuses[selectedStop.poi.id] === 'completed' ? '撤销完成' : '设为完成'}</button>}<button onClick={() => openNavigation(selectedStop.poi)} className="flex items-center justify-center gap-1 rounded-xl bg-cyan-500/20 py-2 text-cyan-200"><Navigation size={13} />导航</button></div>
+        {nearby.length > 0 && <div className="mt-3 border-t border-white/10 pt-3"><p className="mb-2 text-xs text-white/45">附近3公里 · {readOnly ? '推荐地点' : '可加入备选池'}</p><div className="flex gap-2 overflow-x-auto">{nearby.map((poi) => <button key={poi.id} onClick={() => readOnly ? navigateToPoi(poi) : addNearbyToPool(poi)} className="flex shrink-0 items-center gap-1 rounded-lg bg-white/5 px-2 py-1.5 text-[11px] text-white/65"><Plus size={12} />{poi.name}</button>)}</div></div>}
+      </div>}
+      <button onClick={() => mapRef.current?.setFitView()} className="absolute bottom-24 right-3 z-[215] grid h-11 w-11 place-items-center rounded-xl bg-slate-950/90 text-cyan-300 lg:bottom-16"><LocateFixed size={20} /></button>
+    </div>
   );
 };

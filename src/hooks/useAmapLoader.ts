@@ -43,8 +43,9 @@ export const useAmapLoader = (): AmapLoaderState => {
     window._AMapSecurityConfig = AMAP_CONFIG.securityConfig;
 
     const script = document.createElement('script');
-    // Load JS API 2.0 with AMap.Geolocation plugin
-    script.src = `https://webapi.amap.com/maps?v=2.0&key=${apiKey}&plugin=AMap.Geolocation`;
+    // Route plugins render real roads when available. The map page falls back to
+    // estimated dashed lines when a provider request is unavailable.
+    script.src = `https://webapi.amap.com/maps?v=2.0&key=${apiKey}&plugin=AMap.Geolocation,AMap.Walking,AMap.Driving,AMap.Transfer,AMap.Weather`;
     script.async = true;
     script.setAttribute('data-amap-key', apiKey);
 

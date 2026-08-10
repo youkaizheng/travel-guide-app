@@ -2,12 +2,13 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin, Compass, Wallet, Sparkles, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, MapPin, Compass, Wallet, Sparkles, X, ChevronLeft, ChevronRight, Route, Import, PlayCircle } from 'lucide-react';
 import { useCities, useCitySearch } from '../../api/hooks/useCitySearch';
 import { useSearchStore } from '../../stores/useSearchStore';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { FadeIn } from '../../components/animation/FadeIn';
 import type { City } from '../../types/city';
+import { useGuideStore } from '../../stores/useGuideStore';
 
 /** Hero quotes to rotate through */
 const heroQuotes = [
@@ -22,6 +23,9 @@ export const HomePage: React.FC = () => {
   const setSelectedCity = useSearchStore((state) => state.setSelectedCity);
   const addToHistory = useSearchStore((state) => state.addToHistory);
   const { data: cities = [], isLoading } = useCities();
+  const savedGuides = useGuideStore((state) => state.savedGuides);
+  const loadSavedGuide = useGuideStore((state) => state.loadSavedGuide);
+  const recentTrip = [...savedGuides].sort((a, b) => new Date(b.updatedAt || b.savedAt).getTime() - new Date(a.updatedAt || a.savedAt).getTime())[0];
 
   const [query, setQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -283,6 +287,14 @@ export const HomePage: React.FC = () => {
           </motion.div>
         </div>
       </div>
+
+      {isLoggedIn && <div className="relative z-10 -mt-1 px-4">
+        <div className="grid grid-cols-3 gap-3 rounded-2xl border border-white/10 bg-black/35 p-3 backdrop-blur-xl">
+          <button onClick={() => navigate('/search')} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-3 text-xs text-white/70"><Route size={20} className="text-cyan-300" />新建行程</button>
+          <button onClick={() => navigate('/trips/import')} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-3 text-xs text-white/70"><Import size={20} className="text-purple-300" />智能导入</button>
+          <button disabled={!recentTrip} onClick={() => { if (recentTrip) { loadSavedGuide(recentTrip); navigate(`/trips/${recentTrip.guide.id}`); } }} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-3 text-xs text-white/70 disabled:opacity-30"><PlayCircle size={20} className="text-amber-300" />继续行程</button>
+        </div>
+      </div>}
 
       {/* Features - Glassmorphism Cards */}
       <div className="px-4 -mt-8 relative z-10">

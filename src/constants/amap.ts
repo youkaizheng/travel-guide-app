@@ -1,7 +1,7 @@
 export const AMAP_CONFIG = {
-  key: '6a1fcfbab54733a2f8ffcdb738358f5b',
+  key: import.meta.env.VITE_AMAP_KEY || '6a1fcfbab54733a2f8ffcdb738358f5b',
   securityConfig: {
-    securityJsCode: '9f5174f094bb7147c012d90cbdcd8420',
+    securityJsCode: import.meta.env.VITE_AMAP_SECURITY_CODE || '9f5174f094bb7147c012d90cbdcd8420',
   },
 };
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Globe, Sparkles } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 
@@ -8,6 +8,7 @@ type AuthMode = 'login' | 'register';
 
 export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const authLogin = useAuthStore((s) => s.login);
   const authRegister = useAuthStore((s) => s.register);
   const [mode, setMode] = useState<AuthMode>('login');
@@ -77,7 +78,8 @@ export const AuthPage: React.FC = () => {
       }
     }
 
-    navigate('/');
+    const returnTo = searchParams.get('return');
+    navigate(returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/');
   };
 
   const switchMode = () => {

@@ -185,7 +185,7 @@ export const TripReviewPage: React.FC = () => {
               className="mt-4 text-center"
             >
               <p className="text-sm text-green-400 mb-3">评价已保存！</p>
-              <Button variant="outline" onClick={() => navigate('/guide')}>
+              <Button variant="outline" onClick={() => navigate(`/trips/${guide.id}`)}>
                 返回攻略
               </Button>
             </motion.div>

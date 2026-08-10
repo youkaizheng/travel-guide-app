@@ -33,6 +33,9 @@ export interface SavedGuide {
   poiReviews: Record<string, PoiReview>;
   tripReview: TripReview | null;
   savedAt: string;
+  pinned?: boolean;
+  updatedAt?: string;
+  collaboration?: { ownerUserId: number; role: 'editor' | 'viewer' };
 }
 
 interface GuideState {
@@ -59,6 +62,9 @@ interface GuideState {
   saveCurrentGuide: () => void;
   loadSavedGuide: (savedGuide: SavedGuide) => void;
   deleteSavedGuide: (guideId: string) => void;
+  updateCurrentGuide: (guide: Guide) => void;
+  duplicateGuide: (guideId: string) => string | null;
+  togglePinnedGuide: (guideId: string) => void;
   resetGuide: () => void;
   // 服务端同步
   loadGuidesFromServer: (userId: number, force?: boolean, signal?: AbortSignal) => Promise<void>;
@@ -216,6 +222,65 @@ export const useGuideStore = create<GuideState>()(
           poiReviews: savedGuide.poiReviews,
           tripReview: savedGuide.tripReview,
         }),
+      updateCurrentGuide: (guide) => {
+        const state = get();
+        const updatedGuide = {
+          ...guide,
+          version: (guide.version || 0) + 1,
+          updatedAt: new Date().toISOString(),
+        };
+        const updatedSavedGuides = state.savedGuides.map((saved) =>
+          saved.guide.id === updatedGuide.id
+            ? { ...saved, guide: updatedGuide, updatedAt: updatedGuide.updatedAt }
+            : saved
+        );
+        set({ generatedGuide: updatedGuide, savedGuides: updatedSavedGuides });
+        const userId = useAuthStore.getState().userId;
+        const saved = updatedSavedGuides.find((item) => item.guide.id === updatedGuide.id);
+        if (userId && saved) {
+          upsertUserGuide(userId, saved).catch((err) =>
+            console.error('[GuideStore] 同步行程修改失败:', err)
+          );
+        }
+      },
+      duplicateGuide: (guideId) => {
+        const state = get();
+        const source = state.savedGuides.find((item) => item.guide.id === guideId);
+        if (!source) return null;
+        const now = new Date().toISOString();
+        const newId = `guide-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const duplicate: SavedGuide = {
+          ...source,
+          guide: {
+            ...source.guide,
+            id: newId,
+            title: `${source.guide.title || `${source.guide.cityName}${source.guide.days}天行程`}（副本）`,
+            createdAt: now,
+            updatedAt: now,
+            version: 1,
+          },
+          poiStatuses: {},
+          poiReviews: {},
+          tripReview: null,
+          pinned: false,
+          savedAt: now,
+          updatedAt: now,
+        };
+        set({ savedGuides: [duplicate, ...state.savedGuides] });
+        const userId = useAuthStore.getState().userId;
+        if (userId) upsertUserGuide(userId, duplicate).catch(console.error);
+        return newId;
+      },
+      togglePinnedGuide: (guideId) => {
+        const state = get();
+        const updated = state.savedGuides.map((item) =>
+          item.guide.id === guideId ? { ...item, pinned: !item.pinned } : item
+        );
+        set({ savedGuides: updated });
+        const userId = useAuthStore.getState().userId;
+        const saved = updated.find((item) => item.guide.id === guideId);
+        if (userId && saved) upsertUserGuide(userId, saved).catch(console.error);
+      },
       deleteSavedGuide: (guideId) => {
         set((state) => ({
           savedGuides: state.savedGuides.filter((s) => s.guide.id !== guideId),

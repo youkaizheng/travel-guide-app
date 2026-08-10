@@ -6,8 +6,8 @@ import { useAuthStore } from '../../stores/useAuthStore';
 
 const navItems = [
   { path: '/', icon: Home, label: '首页', requireAuth: false },
-  { path: '/search', icon: Search, label: '搜索', requireAuth: true },
-  { path: '/guide', icon: Map, label: '攻略', requireAuth: true },
+  { path: '/trips', icon: Map, label: '行程', requireAuth: true },
+  { path: '/search', icon: Search, label: '探索', requireAuth: true },
   { path: '/favorites', icon: Heart, label: '收藏', requireAuth: true },
 ];
 
