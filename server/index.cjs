@@ -265,6 +265,8 @@ if (!Array.isArray(router.db.get('visitorPhotos').value())) {
 if (!Array.isArray(router.db.get('placeComments').value())) {
   router.db.set('placeComments', []).write();
 }
+if (!Array.isArray(router.db.get('tripShares').value())) router.db.set('tripShares', []).write();
+if (!Array.isArray(router.db.get('tripMembers').value())) router.db.set('tripMembers', []).write();
 const middlewares = jsonServer.defaults({
   logger: true,
   static: fs.existsSync(distDirectory) ? distDirectory : undefined,
@@ -377,13 +379,15 @@ const clearSessionCookie = (res) => {
   );
 };
 
-const publicGuide = (record) => ({
+const publicGuide = (record, collaboration) => ({
   guide: record.guide,
   poiStatuses: record.poiStatuses || {},
   poiReviews: record.poiReviews || {},
   tripReview: record.tripReview ?? null,
   savedAt: record.savedAt,
+  pinned: Boolean(record.pinned),
   updatedAt: record.updatedAt || record.savedAt,
+  ...(collaboration ? { collaboration } : {}),
 });
 
 const broadcast = (userId, type) => {
@@ -398,6 +402,13 @@ const findGuide = (userId, guideId) =>
     .get('userGuides')
     .find((record) => record.userId === userId && record.guide?.id === guideId);
 
+const findMembership = (userId, guideId) => router.db.get('tripMembers').find((member) => member.userId === userId && member.guideId === guideId);
+const broadcastTrip = (ownerUserId, guideId, type = 'guides') => {
+  broadcast(ownerUserId, type);
+  const members = router.db.get('tripMembers').filter({ ownerUserId, guideId }).value() || [];
+  members.forEach((member) => broadcast(member.userId, type));
+};
+
 server.use((req, _res, next) => {
   if (req.url === '/api') req.url = '/';
   else if (req.url.startsWith('/api/')) req.url = req.url.slice(4);
@@ -408,7 +419,12 @@ server.use(middlewares);
 server.use(jsonServer.bodyParser);
 
 server.get('/health', (_req, res) => {
-  res.json({ ok: true, database: path.basename(databaseFile), time: new Date().toISOString() });
+  res.json({
+    ok: true,
+    release: 'trip-workflow-v2',
+    database: path.basename(databaseFile),
+    time: new Date().toISOString(),
+  });
 });
 
 server.get('/data-status', (_req, res) => {
@@ -434,6 +450,92 @@ server.get('/data-status', (_req, res) => {
     },
     metadata: router.db.get('dataMetadata').value() || {},
   });
+});
+
+server.post('/imports/preview', requireAuth, async (req, res) => {
+  const input = String(req.body?.url || '').trim();
+  let url;
+  try { url = new URL(input); } catch { return res.status(400).json({ error: '链接格式无效' }); }
+  if (!['http:', 'https:'].includes(url.protocol)) return res.status(400).json({ error: '仅支持公开的 HTTP/HTTPS 链接' });
+  const host = url.hostname.toLowerCase();
+  if (host === 'localhost' || host === '0.0.0.0' || host === '::1' || /^127\.|^10\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)) return res.status(400).json({ error: '不能读取本地或内网地址' });
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
+    const response = await fetch(url, { signal: controller.signal, redirect: 'error', headers: { 'User-Agent': 'TravelGuideImport/1.0', Accept: 'text/html,text/plain' } });
+    clearTimeout(timer);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (Number(response.headers.get('content-length') || 0) > 1_500_000) return res.status(413).json({ error: '页面内容过大，请改为粘贴正文或上传截图' });
+    const html = (await response.text()).slice(0, 1_500_000);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || '导入的旅行攻略';
+    const text = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, '\n').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&#39;/g, "'").replace(/&quot;/gi, '"').replace(/\n{3,}/g, '\n\n').trim().slice(0, 120_000);
+    if (text.length < 20) return res.status(422).json({ error: '该平台未提供可公开读取的正文，请粘贴文字或上传截图' });
+    res.json({ title, text, sourceUrl: url.toString(), warning: '仅提取公开页面内容，请在生成前核对识别结果。' });
+  } catch {
+    res.status(422).json({ error: '无法读取该公开链接，请粘贴攻略正文或上传截图' });
+  }
+});
+
+server.post('/trips/:guideId/share', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  const record = findGuide(req.authUserId, guideId).value();
+  if (!record) return res.status(404).json({ error: '行程不存在' });
+  const collection = router.db.get('tripShares');
+  const existing = collection.find((item) => item.ownerUserId === req.authUserId && item.guideId === guideId).value();
+  if (existing) return res.json({ token: existing.token, url: `/share/${existing.token}` });
+  const token = crypto.randomBytes(18).toString('base64url');
+  collection.push({ id: `share-${token}`, token, guideId, ownerUserId: req.authUserId, createdAt: new Date().toISOString() }).write();
+  res.status(201).json({ token, url: `/share/${token}` });
+});
+
+server.get('/trips/:guideId/members', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  const owned = findGuide(req.authUserId, guideId).value();
+  const membership = findMembership(req.authUserId, guideId).value();
+  if (!owned && !membership) return res.status(403).json({ error: '无权查看协作成员' });
+  const ownerUserId = owned ? req.authUserId : membership.ownerUserId;
+  const members = router.db.get('tripMembers').filter({ ownerUserId, guideId }).value() || [];
+  res.json(members.map((member) => ({ ...member, user: publicUser(router.db.get('users').find({ id: member.userId }).value()) })));
+});
+
+server.post('/trips/:guideId/members', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  if (!findGuide(req.authUserId, guideId).value()) return res.status(403).json({ error: '只有行程所有者可以邀请好友' });
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const role = req.body?.role === 'viewer' ? 'viewer' : 'editor';
+  const user = router.db.get('users').find((item) => String(item.email || '').toLowerCase() === email).value();
+  if (!user) return res.status(404).json({ error: '该邮箱尚未注册，请让好友先注册账号' });
+  if (user.id === req.authUserId) return res.status(400).json({ error: '不能邀请自己' });
+  const collection = router.db.get('tripMembers');
+  const existing = collection.find((member) => member.ownerUserId === req.authUserId && member.guideId === guideId && member.userId === user.id);
+  const record = { id: `member-${req.authUserId}-${guideId}-${user.id}`, ownerUserId: req.authUserId, guideId, userId: user.id, role, updatedAt: new Date().toISOString() };
+  if (existing.value()) existing.assign(record).write(); else collection.push(record).write();
+  broadcast(user.id, 'guides');
+  res.status(201).json({ ...record, user: publicUser(user) });
+});
+
+server.delete('/trips/:guideId/members/:memberUserId', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  if (!findGuide(req.authUserId, guideId).value()) return res.status(403).json({ error: '只有行程所有者可以移除成员' });
+  const memberUserId = toUserId(req.params.memberUserId);
+  router.db.get('tripMembers').remove((member) => member.ownerUserId === req.authUserId && member.guideId === guideId && member.userId === memberUserId).write();
+  if (memberUserId) broadcast(memberUserId, 'guides');
+  res.status(204).end();
+});
+
+server.get('/shares/:token', (req, res) => {
+  const share = router.db.get('tripShares').find({ token: req.params.token }).value();
+  if (!share) return res.status(404).json({ error: '分享已关闭或不存在' });
+  const record = findGuide(share.ownerUserId, share.guideId).value();
+  if (!record) return res.status(404).json({ error: '行程不存在' });
+  const owner = router.db.get('users').find({ id: share.ownerUserId }).value();
+  res.json({ ...publicGuide(record), owner: owner ? publicUser(owner) : null, readOnly: true });
+});
+
+server.delete('/trips/:guideId/share', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  router.db.get('tripShares').remove((item) => item.ownerUserId === req.authUserId && item.guideId === guideId).write();
+  res.status(204).end();
 });
 
 server.post('/auth/register', (req, res) => {
@@ -714,7 +816,11 @@ server.get('/sync/users/:userId/guides', requireAuth, requireOwnedUser, (req, re
   const userId = toUserId(req.params.userId);
   if (!userId) return res.status(400).json({ error: 'Invalid userId' });
   const records = router.db.get('userGuides').filter({ userId }).value();
-  res.json(records.map(publicGuide));
+  const shared = (router.db.get('tripMembers').filter({ userId }).value() || []).map((member) => {
+    const record = findGuide(member.ownerUserId, member.guideId).value();
+    return record ? publicGuide(record, { ownerUserId: member.ownerUserId, role: member.role }) : null;
+  }).filter(Boolean);
+  res.json([...records.map(publicGuide), ...shared]);
 });
 
 server.put('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUser, (req, res) => {
@@ -725,6 +831,20 @@ server.put('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUser,
     return res.status(400).json({ error: 'Invalid guide payload' });
   }
 
+  const membership = findMembership(userId, guideId).value();
+  if (membership) {
+    if (membership.role !== 'editor') return res.status(403).json({ error: '你只有查看权限' });
+    const ownerRecord = findGuide(membership.ownerUserId, guideId);
+    const current = ownerRecord.value();
+    if (!current) return res.status(404).json({ error: '行程不存在' });
+    const incomingVersion = Number(savedGuide.guide.version || 0);
+    const currentVersion = Number(current.guide?.version || 0);
+    if (incomingVersion < currentVersion) return res.status(409).json({ error: '行程已被其他成员更新，请同步后重试', current: publicGuide(current) });
+    const updatedAt = new Date().toISOString();
+    ownerRecord.assign({ ...current, guide: { ...savedGuide.guide, version: Math.max(incomingVersion, currentVersion + 1), updatedAt }, poiStatuses: savedGuide.poiStatuses || current.poiStatuses || {}, poiReviews: savedGuide.poiReviews || current.poiReviews || {}, tripReview: savedGuide.tripReview ?? current.tripReview ?? null, updatedAt }).write();
+    broadcastTrip(membership.ownerUserId, guideId);
+    return res.json(publicGuide(ownerRecord.value(), { ownerUserId: membership.ownerUserId, role: membership.role }));
+  }
   const now = new Date().toISOString();
   const record = {
     id: `guide-user-${userId}-${guideId}`,
@@ -734,6 +854,7 @@ server.put('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUser,
     poiReviews: savedGuide.poiReviews || {},
     tripReview: savedGuide.tripReview ?? null,
     savedAt: savedGuide.savedAt || now,
+    pinned: Boolean(savedGuide.pinned),
     updatedAt: now,
   };
   const existing = findGuide(userId, guideId);
@@ -751,7 +872,10 @@ server.patch('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUse
   const userId = toUserId(req.params.userId);
   const guideId = decodeURIComponent(req.params.guideId);
   if (!userId) return res.status(400).json({ error: 'Invalid userId' });
-  const existing = findGuide(userId, guideId);
+  const membership = findMembership(userId, guideId).value();
+  if (membership?.role === 'viewer') return res.status(403).json({ error: '你只有查看权限' });
+  const ownerUserId = membership?.ownerUserId || userId;
+  const existing = findGuide(ownerUserId, guideId);
   const current = existing.value();
   if (!current) return res.status(404).json({ error: 'Guide not found' });
 
@@ -764,19 +888,26 @@ server.patch('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUse
     updatedAt: new Date().toISOString(),
   };
   existing.assign(updated).write();
-  broadcast(userId, 'guides');
-  res.json(publicGuide(updated));
+  broadcastTrip(ownerUserId, guideId);
+  res.json(publicGuide(updated, membership ? { ownerUserId, role: membership.role } : undefined));
 });
 
 server.delete('/sync/users/:userId/guides/:guideId', requireAuth, requireOwnedUser, (req, res) => {
   const userId = toUserId(req.params.userId);
   const guideId = decodeURIComponent(req.params.guideId);
   if (!userId) return res.status(400).json({ error: 'Invalid userId' });
+  const membership = findMembership(userId, guideId).value();
+  if (membership) {
+    router.db.get('tripMembers').remove((member) => member.userId === userId && member.guideId === guideId).write();
+    broadcast(userId, 'guides');
+    return res.status(204).end();
+  }
   router.db
     .get('userGuides')
     .remove((record) => record.userId === userId && record.guide?.id === guideId)
     .write();
-  broadcast(userId, 'guides');
+  router.db.get('tripMembers').remove((member) => member.ownerUserId === userId && member.guideId === guideId).write();
+  broadcastTrip(userId, guideId);
   res.status(204).end();
 });
 

@@ -170,7 +170,7 @@ export const NotificationsPage: React.FC = () => {
 
   const handleClick = (item: NotificationItem) => {
     if (item.actionable) {
-      navigate('/guide');
+      navigate(generatedGuide ? `/trips/${generatedGuide.id}` : '/trips');
     }
   };
 

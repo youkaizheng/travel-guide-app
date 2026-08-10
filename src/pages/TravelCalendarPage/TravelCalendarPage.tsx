@@ -192,8 +192,8 @@ export const TravelCalendarPage: React.FC = () => {
     // 已保存的攻略需要先载入到当前 store，再跳转
     if (trip.savedGuide) {
       loadSavedGuide(trip.savedGuide);
+      navigate(`/trips/${trip.savedGuide.guide.id}`);
     }
-    navigate('/guide');
   };
 
   return (

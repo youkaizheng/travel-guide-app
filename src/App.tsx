@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BottomNav } from './components/layout/BottomNav';
 import { DesktopNav } from './components/layout/DesktopNav';
@@ -21,6 +21,10 @@ const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage/Not
 const AccountSettingsPage = React.lazy(() => import('./pages/AccountSettingsPage/AccountSettingsPage').then(m => ({ default: m.AccountSettingsPage })));
 const PrivacySecurityPage = React.lazy(() => import('./pages/PrivacySecurityPage/PrivacySecurityPage').then(m => ({ default: m.PrivacySecurityPage })));
 const HelpFeedbackPage = React.lazy(() => import('./pages/HelpFeedbackPage/HelpFeedbackPage').then(m => ({ default: m.HelpFeedbackPage })));
+const TripsPage = React.lazy(() => import('./pages/TripsPage/TripsPage').then(m => ({ default: m.TripsPage })));
+const TripImportPage = React.lazy(() => import('./pages/TripImportPage/TripImportPage').then(m => ({ default: m.TripImportPage })));
+const SharedTripPage = React.lazy(() => import('./pages/SharedTripPage/SharedTripPage').then(m => ({ default: m.SharedTripPage })));
+const TripManagePage = React.lazy(() => import('./pages/TripManagePage/TripManagePage').then(m => ({ default: m.TripManagePage })));
 
 /** Global fixed background layer with landscape image + dark overlay */
 const BackgroundLayer: React.FC = () => {
@@ -72,7 +76,14 @@ const AppRoutes: React.FC = () => {
         <Route path="/" element={<PageWrapper><HomePage /></PageWrapper>} />
         <Route path="/search" element={<PageWrapper><CitySearchPage /></PageWrapper>} />
         <Route path="/preferences" element={<PageWrapper><PreferencePage /></PageWrapper>} />
-        <Route path="/guide" element={<PageWrapper><GuideResultPage /></PageWrapper>} />
+        <Route path="/guide" element={<Navigate to="/trips" replace />} />
+        <Route path="/trips" element={<PageWrapper><TripsPage /></PageWrapper>} />
+        <Route path="/trips/import" element={<PageWrapper><TripImportPage /></PageWrapper>} />
+        <Route path="/trips/:tripId" element={<PageWrapper><GuideResultPage /></PageWrapper>} />
+        <Route path="/trips/:tripId/map" element={<PageWrapper><MapPage /></PageWrapper>} />
+        <Route path="/trips/:tripId/manage" element={<PageWrapper><TripManagePage /></PageWrapper>} />
+        <Route path="/share/:shareToken" element={<PageWrapper><SharedTripPage /></PageWrapper>} />
+        <Route path="/share/:shareToken/map" element={<PageWrapper><MapPage /></PageWrapper>} />
         <Route path="/poi/:poiId" element={<PageWrapper><PoiDetailPage /></PageWrapper>} />
         <Route path="/favorites" element={<PageWrapper><FavoritesPage /></PageWrapper>} />
         <Route path="/map" element={<PageWrapper><MapPage /></PageWrapper>} />

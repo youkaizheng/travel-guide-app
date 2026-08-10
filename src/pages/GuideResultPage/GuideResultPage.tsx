@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut } from 'lucide-react';
+import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users } from 'lucide-react';
 import { useGuideStore, type PoiStatus, type SavedGuide } from '../../stores/useGuideStore';
 import { useFavoriteStore } from '../../stores/useFavoriteStore';
 import { formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
@@ -15,24 +15,34 @@ import { VisitorPhotoSection } from '../../components/VisitorPhotoSection';
 import { manualSync } from '../../hooks/useDataSync';
 import { hasDisplayableSchedule } from '../../utils/guideStats';
 import type { POI } from '../../types/poi';
+import type { TimeSlot } from '../../types/guide';
+import { apiUrl } from '../../api/config';
 
 export const GuideResultPage: React.FC = () => {
   const navigate = useNavigate();
+  const { tripId } = useParams();
   const guide = useGuideStore((state) => state.generatedGuide);
   const poiStatuses = useGuideStore((state) => state.poiStatuses);
   const poiReviews = useGuideStore((state) => state.poiReviews);
   const tripReview = useGuideStore((state) => state.tripReview);
   const savedGuides = useGuideStore((state) => state.savedGuides);
   const saveCurrentGuide = useGuideStore((s) => s.saveCurrentGuide);
-  const setGeneratedGuide = useGuideStore((s) => s.setGeneratedGuide);
   const loadSavedGuide = useGuideStore((s) => s.loadSavedGuide);
   const deleteSavedGuide = useGuideStore((s) => s.deleteSavedGuide);
   const setPoiStatus = useGuideStore((s) => s.setPoiStatus);
+  const updateCurrentGuide = useGuideStore((s) => s.updateCurrentGuide);
   const [activeDay, setActiveDay] = useState(0);
   const [reviewingPoi, setReviewingPoi] = useState<POI | null>(null);
   const [expanded, setExpanded] = useState(false);
   const autoJumpTriggered = useRef(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+
+  useEffect(() => {
+    if (!tripId || guide?.id === tripId) return;
+    const saved = savedGuides.find((item) => item.guide.id === tripId);
+    if (saved) loadSavedGuide(saved);
+  }, [tripId, guide?.id, savedGuides, loadSavedGuide]);
   const displayableSavedGuides = useMemo(
     () => savedGuides.filter(hasDisplayableSchedule),
     [savedGuides]
@@ -41,6 +51,9 @@ export const GuideResultPage: React.FC = () => {
     () => (Array.isArray(guide?.dayPlans) ? guide.dayPlans.filter((day) => Array.isArray(day?.slots)) : []),
     [guide]
   );
+  const currentSavedGuide = savedGuides.find((item) => item.guide.id === guide?.id);
+  const canEdit = currentSavedGuide?.collaboration?.role !== 'viewer';
+  const isOwner = !currentSavedGuide?.collaboration;
 
   const handleLoadSavedGuide = (savedGuide: SavedGuide) => {
     setActiveDay(0);
@@ -51,9 +64,9 @@ export const GuideResultPage: React.FC = () => {
   const handleExitGuide = () => {
     // 离开详情前保存当前攻略和完成进度，再回到同一路由下的攻略列表。
     saveCurrentGuide();
-    setGeneratedGuide(null);
     setActiveDay(0);
     setExpanded(false);
+    navigate('/trips');
   };
 
   // 手动同步数据
@@ -211,6 +224,75 @@ export const GuideResultPage: React.FC = () => {
     incompleteDayPoiIds.forEach((poiId) => setPoiStatus(poiId, 'completed'));
   };
 
+  const updateDaySlots = (dayIndex: number, slots: TimeSlot[]) => {
+    const dayPlans = guide.dayPlans.map((day, index) => index === dayIndex ? {
+      ...day,
+      slots,
+      estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)),
+    } : day);
+    updateCurrentGuide({ ...guide, dayPlans, totalEstimatedCost: dayPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
+  };
+
+  const moveSlotToDay = (fromDayIndex: number, slotIndex: number, targetDayIndex: number) => {
+    if (fromDayIndex === targetDayIndex) return;
+    const moving = guide.dayPlans[fromDayIndex]?.slots[slotIndex];
+    if (!moving) return;
+    const nextPlans = guide.dayPlans.map((day, index) => {
+      const slots = index === fromDayIndex ? day.slots.filter((_, itemIndex) => itemIndex !== slotIndex)
+        : index === targetDayIndex ? [...day.slots, moving] : day.slots;
+      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+    });
+    updateCurrentGuide({ ...guide, dayPlans: nextPlans, totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
+  };
+
+  const moveSlotToPool = (dayIndex: number, slotIndex: number) => {
+    const moving = guide.dayPlans[dayIndex]?.slots[slotIndex];
+    if (!moving) return;
+    const nextPlans = guide.dayPlans.map((day, index) => {
+      const slots = index === dayIndex ? day.slots.filter((_, itemIndex) => itemIndex !== slotIndex) : day.slots;
+      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+    });
+    updateCurrentGuide({ ...guide, dayPlans: nextPlans, unscheduledItems: [...(guide.unscheduledItems || []), moving], totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
+  };
+
+  const restoreFromPool = (poolIndex: number, targetDayIndex: number) => {
+    const pool = guide.unscheduledItems || [];
+    const moving = pool[poolIndex];
+    if (!moving) return;
+    const nextPlans = guide.dayPlans.map((day, index) => {
+      const slots = index === targetDayIndex ? [...day.slots, moving] : day.slots;
+      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+    });
+    updateCurrentGuide({ ...guide, dayPlans: nextPlans, unscheduledItems: pool.filter((_, index) => index !== poolIndex), totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
+  };
+
+  const shareTrip = async () => {
+    saveCurrentGuide();
+    try {
+      const response = await fetch(apiUrl(`/trips/${encodeURIComponent(guide.id)}/share`), { method: 'POST' });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || '创建分享失败');
+      const url = `${window.location.origin}${payload.url}`;
+      await navigator.clipboard.writeText(url).catch(() => undefined);
+      window.prompt('只读分享链接已生成并复制：', url);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : '创建分享失败');
+    }
+  };
+
+  const inviteFriend = async () => {
+    const email = window.prompt('输入已注册好友的邮箱：');
+    if (!email?.trim()) return;
+    try {
+      const response = await fetch(apiUrl(`/trips/${encodeURIComponent(guide.id)}/members`), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), role: 'editor' }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || '邀请失败');
+      window.alert(`已邀请 ${payload.user?.username || email} 共同编辑`);
+    } catch (error) { window.alert(error instanceof Error ? error.message : '邀请失败'); }
+  };
+
   // Completed summary card view
   if (stats.allDone && !expanded) {
     return (
@@ -311,7 +393,7 @@ export const GuideResultPage: React.FC = () => {
 
           {/* Actions after completion */}
           <div className="flex gap-3 mt-4">
-            <Button variant="outline" className="flex-1" onClick={() => navigate('/map')}>
+            <Button variant="outline" className="flex-1" onClick={() => navigate(`/trips/${guide.id}/map`)}>
               <Map size={18} /> 查看地图
             </Button>
             <Button className="flex-1" onClick={() => navigate('/trip-review')}>
@@ -358,6 +440,12 @@ export const GuideResultPage: React.FC = () => {
           <div className="text-xs text-text-muted mb-3">
             总价由下方实际地点逐项相加；住宿按每晚，餐饮和门票按每人计算。
           </div>
+
+          {editMode && canEdit && <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-cyan-400/20 bg-black/20 p-3 md:grid-cols-4">
+            <label className="col-span-2 text-[11px] text-white/45">行程名称<input defaultValue={guide.title || `${guide.cityName}${guide.days}天行程`} onBlur={(event) => updateCurrentGuide({ ...guide, title: event.target.value.trim() })} className="mt-1 w-full rounded-lg bg-white/10 px-2 py-1.5 text-sm text-white outline-none" /></label>
+            <label className="text-[11px] text-white/45">出发日期<input type="date" defaultValue={guide.startDate || ''} onChange={(event) => updateCurrentGuide({ ...guide, startDate: event.target.value })} className="mt-1 w-full rounded-lg bg-white/10 px-2 py-1.5 text-xs text-white outline-none" /></label>
+            <label className="text-[11px] text-white/45">同行人数<input type="number" min={1} max={50} defaultValue={guide.travelers || 1} onChange={(event) => updateCurrentGuide({ ...guide, travelers: Number(event.target.value) || 1 })} className="mt-1 w-full rounded-lg bg-white/10 px-2 py-1.5 text-xs text-white outline-none" /></label>
+          </div>}
 
           {/* Progress Bar */}
           <div className="mt-2">
@@ -411,21 +499,25 @@ export const GuideResultPage: React.FC = () => {
             transition={{ duration: 0.3 }}
             className="space-y-4"
           >
-            {dayPlan.slots.map((slot, i) => (
-              <TimeLineCard
-                key={`${slot.poi.id}-${i}`}
-                slot={slot}
-                index={i}
-                status={poiStatuses[slot.poi.id] || 'pending'}
-                hasReview={!!poiReviews[slot.poi.id]}
-                onReview={() => setReviewingPoi(slot.poi)}
-              />
-            ))}
+            {dayPlan.slots.map((slot, i) => <React.Fragment key={`${slot.poi.id}-${i}`}>
+              {editMode && canEdit && <div className="flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 p-2">
+                <input type="time" value={/^\d{2}:\d{2}$/.test(slot.time) ? slot.time : ''} onChange={(event) => updateDaySlots(activeDay, dayPlan.slots.map((item, index) => index === i ? { ...item, time: event.target.value } : item))} className="rounded-lg bg-black/25 px-2 py-1 text-xs text-white outline-none" />
+                <input value={slot.note || ''} onChange={(event) => updateDaySlots(activeDay, dayPlan.slots.map((item, index) => index === i ? { ...item, note: event.target.value } : item))} placeholder="添加备注" className="min-w-0 flex-1 rounded-lg bg-black/25 px-2 py-1 text-xs text-white outline-none placeholder:text-white/30" />
+                <select value={slot.bookingStatus || 'none'} onChange={(event) => updateDaySlots(activeDay, dayPlan.slots.map((item, index) => index === i ? { ...item, bookingStatus: event.target.value as TimeSlot['bookingStatus'] } : item))} className="rounded-lg bg-slate-900 px-1 py-1 text-xs text-white outline-none"><option value="none">无需预约</option><option value="needed">待预约</option><option value="booked">已预约</option></select>
+                <select value="" onChange={(event) => { if (event.target.value) moveSlotToDay(activeDay, i, Number(event.target.value)); }} className="rounded-lg bg-slate-900 px-1 py-1 text-xs text-white outline-none"><option value="">移动到</option>{guide.dayPlans.map((day, index) => index !== activeDay && <option key={day.day} value={index}>第{day.day}天</option>)}</select>
+                <button disabled={i === 0} onClick={() => { const next = [...dayPlan.slots]; [next[i - 1], next[i]] = [next[i], next[i - 1]]; updateDaySlots(activeDay, next); }} className="p-1.5 text-white/60 disabled:opacity-20"><ArrowUp size={15} /></button>
+                <button disabled={i === dayPlan.slots.length - 1} onClick={() => { const next = [...dayPlan.slots]; [next[i], next[i + 1]] = [next[i + 1], next[i]]; updateDaySlots(activeDay, next); }} className="p-1.5 text-white/60 disabled:opacity-20"><ArrowDown size={15} /></button>
+                <button onClick={() => moveSlotToPool(activeDay, i)} className="p-1.5 text-amber-300" title="移入备选池"><Trash2 size={15} /></button>
+              </div>}
+              <TimeLineCard slot={slot} index={i} status={poiStatuses[slot.poi.id] || 'pending'} hasReview={!!poiReviews[slot.poi.id]} onReview={() => setReviewingPoi(slot.poi)} readOnly={!canEdit} />
+            </React.Fragment>)}
           </motion.div>
         </AnimatePresence>
 
+        {editMode && canEdit && (guide.unscheduledItems || []).length > 0 && <div className="mt-5 rounded-2xl border border-dashed border-amber-400/30 bg-amber-500/10 p-4"><h3 className="font-bold text-amber-100">待安排行程池 · {guide.unscheduledItems!.length}</h3><p className="mt-1 text-xs text-white/40">暂时移出的地点不会丢失，可重新加入任意一天。</p><div className="mt-3 space-y-2">{guide.unscheduledItems!.map((slot, index) => <div key={`${slot.poi.id}-${index}`} className="flex items-center gap-2 rounded-xl bg-black/20 p-2"><span className="min-w-0 flex-1 truncate text-sm text-white/75">{slot.poi.name}</span><select defaultValue={activeDay} onChange={(event) => restoreFromPool(index, Number(event.target.value))} className="rounded-lg bg-slate-900 px-2 py-1 text-xs text-white">{guide.dayPlans.map((day, dayIndex) => <option key={day.day} value={dayIndex}>加入第{day.day}天</option>)}</select><button onClick={() => restoreFromPool(index, activeDay)} className="rounded-lg bg-amber-500/20 px-2 py-1 text-xs text-amber-200">加入</button></div>)}</div></div>}
+
         {/* Complete all stops in the current day */}
-        <div className="mt-6">
+        {canEdit && <div className="mt-6">
           <Button
             className="w-full"
             onClick={handleCompleteCurrentDay}
@@ -436,11 +528,11 @@ export const GuideResultPage: React.FC = () => {
               ? '本日行程已全部完成'
               : `一键完成本日行程（${incompleteDayPoiIds.length}项）`}
           </Button>
-        </div>
+        </div>}
 
         {/* Actions */}
         <div className="flex gap-3 mt-6">
-          <Button variant="outline" className="flex-1" onClick={() => navigate('/map')}>
+          <Button variant="outline" className="flex-1" onClick={() => navigate(`/trips/${guide.id}/map`)}>
             <Map size={18} /> 查看地图
           </Button>
           {stats.allDone && (
@@ -452,6 +544,11 @@ export const GuideResultPage: React.FC = () => {
             <RotateCcw size={18} /> 重新生成
           </Button>
         </div>
+        {canEdit && <div className={`mt-3 grid ${isOwner ? 'grid-cols-3' : 'grid-cols-1'} gap-3`}>
+          <Button variant="outline" onClick={() => setEditMode((value) => !value)}><Pencil size={17} />{editMode ? '完成编辑' : '编辑行程'}</Button>
+          {isOwner && <Button variant="outline" onClick={shareTrip}><Share2 size={17} />快速分享</Button>}
+          {isOwner && <Button variant="outline" onClick={() => navigate(`/trips/${guide.id}/manage`)}><Users size={17} />协作管理</Button>}
+        </div>}
       </div>
 
       {/* POI Review Modal */}
@@ -480,7 +577,8 @@ const TimeLineCard: React.FC<{
   status: PoiStatus;
   hasReview: boolean;
   onReview: () => void;
-}> = ({ slot, index, status, hasReview, onReview }) => {
+  readOnly?: boolean;
+}> = ({ slot, index, status, hasReview, onReview, readOnly = false }) => {
   const navigate = useNavigate();
   const setPoiStatus = useGuideStore((s) => s.setPoiStatus);
   const { isFavorite, addFavorite, removeFavorite } = useFavoriteStore();
@@ -596,7 +694,7 @@ const TimeLineCard: React.FC<{
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 px-4 pb-3 pt-1 border-t border-white/5">
+        {!readOnly && <div className="flex items-center gap-2 px-4 pb-3 pt-1 border-t border-white/5">
           {status === 'pending' ? (
             <>
               <motion.button
@@ -638,7 +736,7 @@ const TimeLineCard: React.FC<{
               )}
             </>
           )}
-        </div>
+        </div>}
 
         <VisitorPhotoSection poi={slot.poi} compact />
       </div>

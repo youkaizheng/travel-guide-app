@@ -195,7 +195,8 @@ export const PreferencePage: React.FC = () => {
     try {
       const guide = await generateMutation.mutateAsync(prefs);
       useGuideStore.getState().setGeneratedGuide(guide);
-      navigate('/guide');
+      useGuideStore.getState().saveCurrentGuide();
+      navigate(`/trips/${encodeURIComponent(guide.id)}`);
     } catch (error) {
       console.error('Failed to generate guide:', error);
     }

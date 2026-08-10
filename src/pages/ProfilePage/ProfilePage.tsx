@@ -15,7 +15,7 @@ const menuGroups = [
   {
     title: '旅行相关',
     items: [
-      { icon: MapPin, label: '我的行程', path: '/guide', color: 'from-purple-500 to-indigo-500' },
+      { icon: MapPin, label: '我的行程', path: '/trips', color: 'from-purple-500 to-indigo-500' },
       { icon: Heart, label: '我的收藏', path: '/favorites', color: 'from-pink-500 to-rose-500' },
       { icon: Calendar, label: '旅行日历', path: '/travel-calendar', color: 'from-cyan-500 to-blue-500' },
       { icon: Star, label: '我的评价', path: '/reviews', color: 'from-amber-500 to-orange-500' },
