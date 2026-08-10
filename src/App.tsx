@@ -13,6 +13,8 @@ const PoiDetailPage = React.lazy(() => import('./pages/PoiDetailPage/PoiDetailPa
 const FavoritesPage = React.lazy(() => import('./pages/FavoritesPage/FavoritesPage').then(m => ({ default: m.FavoritesPage })));
 const MapPage = React.lazy(() => import('./pages/MapPage/MapPage').then(m => ({ default: m.MapPage })));
 const AuthPage = React.lazy(() => import('./pages/AuthPage/AuthPage').then(m => ({ default: m.AuthPage })));
+const ForgotPasswordPage = React.lazy(() => import('./pages/ForgotPasswordPage/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = React.lazy(() => import('./pages/ResetPasswordPage/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const ProfilePage = React.lazy(() => import('./pages/ProfilePage/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const TripReviewPage = React.lazy(() => import('./pages/TripReviewPage/TripReviewPage').then(m => ({ default: m.TripReviewPage })));
 const TravelCalendarPage = React.lazy(() => import('./pages/TravelCalendarPage/TravelCalendarPage').then(m => ({ default: m.TravelCalendarPage })));
@@ -88,6 +90,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/favorites" element={<PageWrapper><FavoritesPage /></PageWrapper>} />
         <Route path="/map" element={<PageWrapper><MapPage /></PageWrapper>} />
         <Route path="/auth" element={<PageWrapper><AuthPage /></PageWrapper>} />
+        <Route path="/forgot-password" element={<PageWrapper><ForgotPasswordPage /></PageWrapper>} />
+        <Route path="/reset-password" element={<PageWrapper><ResetPasswordPage /></PageWrapper>} />
         <Route path="/profile" element={<PageWrapper><ProfilePage /></PageWrapper>} />
         <Route path="/trip-review" element={<PageWrapper><TripReviewPage /></PageWrapper>} />
         <Route path="/travel-calendar" element={<PageWrapper><TravelCalendarPage /></PageWrapper>} />

@@ -1,6 +1,8 @@
 import type { Guide, GuidePreferences, DayPlan, TimeSlot, BudgetLevel } from '../../types/guide';
 import type { POI } from '../../types/poi';
 import { fetchCitySpots, fetchCityHotels, fetchCityRestaurants, fetchCities } from '../server';
+import { calculateTimeSlotsCost } from '../../utils/price';
+import { getBudgetConfig } from '../../constants/budget';
 
 type MealKind = 'breakfast' | 'lunch' | 'dinner';
 
@@ -245,20 +247,85 @@ const addSlot = (slots: TimeSlot[], time: number, label: string, poi?: POI) => {
   if (poi) slots.push({ time: formatMinutes(time), label, poi });
 };
 
-export const generateGuide = async (preferences: GuidePreferences): Promise<Guide> => {
-  await new Promise((resolve) => setTimeout(resolve, 800));
+const knownPrice = (poi: POI) =>
+  poi.priceUnknown ? 0 : Math.max(0, Number(poi.price) || 0);
 
-  const { cityId, days, budgetLevel, interests, selectedPoiIds } = preferences;
-  const [cityList, allSpots, allHotels, allRestaurants] = await Promise.all([
-    fetchCities(),
-    fetchCitySpots(cityId),
-    fetchCityHotels(cityId),
-    fetchCityRestaurants(cityId),
-  ]);
+const enforceBudgetLimit = (
+  sourcePlans: DayPlan[],
+  preferences: GuidePreferences,
+  data: GuidePlanningData
+): DayPlan[] => {
+  const config = getBudgetConfig(preferences.budgetLevel);
+  if (config.dailyMax >= 99999) return sourcePlans;
 
-  const city = cityList.find((item) => item.id === cityId);
-  if (!city) throw new Error('City not found');
+  const limit = config.dailyMax * preferences.days;
+  const plans = sourcePlans.map((dayPlan) => ({
+    ...dayPlan,
+    slots: dayPlan.slots.map((slot) => ({ ...slot })),
+  }));
+  const total = () => plans.reduce((sum, dayPlan) => sum + calculateTimeSlotsCost(dayPlan.slots), 0);
+  const cheapest = (pois: POI[]) => [...pois].sort((a, b) =>
+    knownPrice(a) - knownPrice(b) || b.rating - a.rating
+  );
 
+  const replaceExpensiveSlots = (
+    type: POI['type'],
+    candidatesFor: (slot: TimeSlot) => POI[],
+    avoidDuplicate: boolean
+  ) => {
+    const entries = plans.flatMap((dayPlan, dayIndex) => dayPlan.slots
+      .map((slot, slotIndex) => ({ slot, dayIndex, slotIndex }))
+      .filter(({ slot }) => slot.poi.type === type))
+      .sort((a, b) => knownPrice(b.slot.poi) - knownPrice(a.slot.poi));
+
+    for (const entry of entries) {
+      if (total() <= limit) break;
+      const usedIds = new Set(plans.flatMap((dayPlan) => dayPlan.slots.map((slot) => slot.poi.id)));
+      const replacement = cheapest(candidatesFor(entry.slot)).find((poi) =>
+        knownPrice(poi) < knownPrice(entry.slot.poi) && (!avoidDuplicate || !usedIds.has(poi.id))
+      );
+      if (replacement) plans[entry.dayIndex].slots[entry.slotIndex] = { ...entry.slot, poi: replacement };
+    }
+  };
+
+  const hotelPool = filterByBudget(data.hotels, preferences.budgetLevel, 'hotel');
+  replaceExpensiveSlots('hotel', () => hotelPool.length > 0 ? hotelPool : data.hotels, false);
+  replaceExpensiveSlots('restaurant', (slot) => {
+    const meal = (Object.keys(MEAL_LABELS) as MealKind[]).find((kind) => MEAL_LABELS[kind] === slot.label);
+    const budgetPool = filterByBudget(data.restaurants, preferences.budgetLevel, 'restaurant');
+    const pool = budgetPool.length > 0 ? budgetPool : data.restaurants;
+    const openPool = meal ? pool.filter((restaurant) => overlapsMealWindow(restaurant, meal)) : pool;
+    return openPool.length > 0 ? openPool : pool;
+  }, false);
+  replaceExpensiveSlots('spot', () => data.spots, true);
+
+  while (total() > limit) {
+    const removableSpot = plans.flatMap((dayPlan, dayIndex) => dayPlan.slots
+      .map((slot, slotIndex) => ({ slot, dayIndex, slotIndex }))
+      .filter(({ slot }) => slot.poi.type === 'spot' && knownPrice(slot.poi) > 0))
+      .sort((a, b) => knownPrice(b.slot.poi) - knownPrice(a.slot.poi))[0];
+    if (!removableSpot) break;
+    plans[removableSpot.dayIndex].slots.splice(removableSpot.slotIndex, 1);
+  }
+
+  return plans.map((dayPlan) => ({
+    ...dayPlan,
+    estimatedCost: calculateTimeSlotsCost(dayPlan.slots),
+  }));
+};
+
+export interface GuidePlanningData {
+  spots: POI[];
+  hotels: POI[];
+  restaurants: POI[];
+}
+
+export const planGuideDays = (
+  preferences: GuidePreferences,
+  data: GuidePlanningData
+): DayPlan[] => {
+  const { days, budgetLevel, interests, selectedPoiIds } = preferences;
+  const { spots: allSpots, hotels: allHotels, restaurants: allRestaurants } = data;
   const allPOIs = [...allSpots, ...allHotels, ...allRestaurants];
   const poiMap = new Map(allPOIs.map((poi) => [poi.id, poi]));
   const userPois = (selectedPoiIds || [])
@@ -382,11 +449,32 @@ export const generateGuide = async (preferences: GuidePreferences): Promise<Guid
       slots,
       // 费用直接由最终显示出来的日程卡片求和，保证页头总价与逐项价格完全一致。
       // “价格待确认”的开放数据不计入总价，参考价则正常纳入并明确标注。
-      estimatedCost: Math.round(slots.reduce((sum, slot) => (
-        sum + (slot.poi.priceUnknown ? 0 : Math.max(0, Number(slot.poi.price) || 0))
-      ), 0)),
+      estimatedCost: calculateTimeSlotsCost(slots),
     });
   }
+
+  return enforceBudgetLimit(dayPlans, preferences, data);
+};
+
+export const generateGuide = async (preferences: GuidePreferences): Promise<Guide> => {
+  await new Promise((resolve) => setTimeout(resolve, 800));
+
+  const { cityId, days, budgetLevel, interests } = preferences;
+  const [cityList, allSpots, allHotels, allRestaurants] = await Promise.all([
+    fetchCities(),
+    fetchCitySpots(cityId),
+    fetchCityHotels(cityId),
+    fetchCityRestaurants(cityId),
+  ]);
+
+  const city = cityList.find((item) => item.id === cityId);
+  if (!city) throw new Error('City not found');
+
+  const dayPlans = planGuideDays(preferences, {
+    spots: allSpots,
+    hotels: allHotels,
+    restaurants: allRestaurants,
+  });
 
   return {
     id: generateId(),

@@ -17,7 +17,9 @@ import {
 } from '@dnd-kit/sortable';
 import { Star, MapPin, Check, GripVertical, X, Calendar } from 'lucide-react';
 import { useCityPOIs } from '../../api/hooks/useCitySearch';
-import { calculateSelectedRouteCost, formatPoiPrice, formatPoiRating, formatPrice } from '../../utils/price';
+import { planGuideDays } from '../../api/mock/guideGenerator';
+import { calculatePlannedRouteCost, formatPoiPrice, formatPoiRating, formatPrice } from '../../utils/price';
+import { getBudgetConfig } from '../../constants/budget';
 import { SortablePoiChip } from './SortablePoiChip';
 import type { POI } from '../../types/poi';
 import type { BudgetLevel } from '../../types/guide';
@@ -252,10 +254,18 @@ export const PoiSelector: React.FC<PoiSelectorProps> = ({
     hotel: selectedPois.filter((poi) => poi.type === 'hotel').length,
   }), [selectedPois]);
 
-  const routeCost = useMemo(
-    () => calculateSelectedRouteCost(selectedPois, days),
-    [selectedPois, days]
-  );
+  const routeCost = useMemo(() => {
+    if (!cityPois || !budgetLevel) {
+      return { total: 0, spotCost: 0, mealCost: 0, hotelCost: 0, unknownCount: 0 };
+    }
+    const dayPlans = planGuideDays(
+      { cityId, days, budgetLevel, interests, selectedPoiIds },
+      { spots: cityPois.spots, hotels: cityPois.hotels, restaurants: cityPois.restaurants }
+    );
+    return calculatePlannedRouteCost(dayPlans);
+  }, [cityPois, cityId, days, budgetLevel, interests, selectedPoiIds]);
+  const budgetMaximum = budgetLevel ? getBudgetConfig(budgetLevel).dailyMax * days : 0;
+  const hasBudgetMaximum = budgetMaximum > 0 && budgetMaximum < 99999 * days;
 
   // Filtered + scored POIs
   const filteredPois: POI[] = useMemo(() => {
@@ -423,13 +433,23 @@ export const PoiSelector: React.FC<PoiSelectorProps> = ({
         {selectedPois.length > 0 && (
           <div className="mt-3 rounded-xl border border-white/10 bg-black/15 px-3 py-2.5">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-text-muted">当前所选路线参考总价</span>
+              <span className="text-xs text-text-muted">按最终安排计算的预计总价</span>
               <span className="font-bold text-primary">{formatPrice(routeCost.total)}</span>
             </div>
             <div className="mt-1 text-[11px] text-text-muted/80">
               景点 {formatPrice(routeCost.spotCost)} · 三餐 {formatPrice(routeCost.mealCost)} · 住宿 {formatPrice(routeCost.hotelCost)}
               {routeCost.unknownCount > 0 ? ` · ${routeCost.unknownCount} 项价格待确认未计入` : ''}
             </div>
+            <div className="mt-1 text-[10px] text-cyan-300/70">
+              已按实际营业时间、地点顺序及每天三餐和住宿排程计算，生成后金额保持一致。
+            </div>
+            {hasBudgetMaximum && (
+              <div className={`mt-1 text-[10px] ${routeCost.total <= budgetMaximum ? 'text-emerald-300/80' : 'text-red-300'}`}>
+                预算上限 {formatPrice(budgetMaximum)} · {routeCost.total <= budgetMaximum
+                  ? `剩余 ${formatPrice(budgetMaximum - routeCost.total)}`
+                  : `仍超出 ${formatPrice(routeCost.total - budgetMaximum)}，请减少地点或提高预算`}
+              </div>
+            )}
           </div>
         )}
       </div>

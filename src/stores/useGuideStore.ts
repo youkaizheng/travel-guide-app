@@ -188,12 +188,18 @@ export const useGuideStore = create<GuideState>()(
       saveCurrentGuide: () => {
         const state = get();
         if (!state.generatedGuide) return;
+        const existingSaved = state.savedGuides.find(
+          (item) => item.guide.id === state.generatedGuide!.id
+        );
+        const now = new Date().toISOString();
         const saved: SavedGuide = {
+          ...existingSaved,
           guide: state.generatedGuide,
           poiStatuses: state.poiStatuses,
           poiReviews: state.poiReviews,
           tripReview: state.tripReview,
-          savedAt: new Date().toISOString(),
+          savedAt: existingSaved?.savedAt || now,
+          updatedAt: now,
         };
         // Upsert: replace if same id exists, otherwise prepend
         const existing = state.savedGuides.findIndex(

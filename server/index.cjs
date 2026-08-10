@@ -267,6 +267,7 @@ if (!Array.isArray(router.db.get('placeComments').value())) {
 }
 if (!Array.isArray(router.db.get('tripShares').value())) router.db.set('tripShares', []).write();
 if (!Array.isArray(router.db.get('tripMembers').value())) router.db.set('tripMembers', []).write();
+if (!Array.isArray(router.db.get('passwordResetTokens').value())) router.db.set('passwordResetTokens', []).write();
 const middlewares = jsonServer.defaults({
   logger: true,
   static: fs.existsSync(distDirectory) ? distDirectory : undefined,
@@ -276,6 +277,8 @@ const port = Number(process.env.PORT || process.env.API_PORT || 3001);
 const host = process.env.API_HOST || '0.0.0.0';
 const appSecret = process.env.APP_SECRET || crypto.randomBytes(32).toString('hex');
 const sessionMaxAgeSeconds = 60 * 60 * 24 * 30;
+const passwordResetMaxAgeMs = 30 * 60 * 1000;
+const passwordResetRequests = new Map();
 const eventClients = new Map();
 
 if (process.env.NODE_ENV === 'production' && !process.env.APP_SECRET) {
@@ -306,6 +309,35 @@ const verifyPassword = (user, password) => {
     return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
   }
   return typeof user.password === 'string' && user.password === password;
+};
+
+const hashResetToken = (token) =>
+  crypto.createHash('sha256').update(token).digest('hex');
+
+const canCreatePasswordReset = (key) => {
+  const now = Date.now();
+  const recent = (passwordResetRequests.get(key) || []).filter((time) => now - time < 15 * 60 * 1000);
+  if (recent.length >= 5) return false;
+  recent.push(now);
+  passwordResetRequests.set(key, recent);
+  return true;
+};
+
+const sendPasswordResetEmail = async (email, resetUrl) => {
+  const apiKey = String(process.env.RESEND_API_KEY || '').trim();
+  if (!apiKey) return false;
+  const from = String(process.env.PASSWORD_RESET_FROM || '旅行攻略 <onboarding@resend.dev>').trim();
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: '重置你的旅行攻略账号密码',
+      html: `<p>你申请了重置旅行攻略账号密码。</p><p><a href="${resetUrl}">点击这里设置新密码</a></p><p>链接将在 30 分钟后失效，且只能使用一次。如果不是你本人操作，请忽略此邮件。</p>`,
+    }),
+  });
+  return response.ok;
 };
 
 const encodeSession = (userId) => {
@@ -476,6 +508,17 @@ server.post('/imports/preview', requireAuth, async (req, res) => {
   }
 });
 
+server.get('/trips/:guideId/share', requireAuth, (req, res) => {
+  const guideId = decodeURIComponent(req.params.guideId);
+  const record = findGuide(req.authUserId, guideId).value();
+  if (!record) return res.status(403).json({ error: '只有行程所有者可以查看分享设置' });
+  const existing = router.db.get('tripShares')
+    .find((item) => item.ownerUserId === req.authUserId && item.guideId === guideId)
+    .value();
+  if (!existing) return res.json({ token: null, url: null });
+  res.json({ token: existing.token, url: `/share/${existing.token}` });
+});
+
 server.post('/trips/:guideId/share', requireAuth, (req, res) => {
   const guideId = decodeURIComponent(req.params.guideId);
   const record = findGuide(req.authUserId, guideId).value();
@@ -536,6 +579,81 @@ server.delete('/trips/:guideId/share', requireAuth, (req, res) => {
   const guideId = decodeURIComponent(req.params.guideId);
   router.db.get('tripShares').remove((item) => item.ownerUserId === req.authUserId && item.guideId === guideId).write();
   res.status(204).end();
+});
+
+server.post('/auth/forgot-password', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const genericMessage = '如果该邮箱已注册，密码重置链接将发送到你的邮箱。';
+  const requestKey = hashResetToken(`${req.ip || 'unknown'}:${email}`);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !canCreatePasswordReset(requestKey)) {
+    return res.json({ message: genericMessage });
+  }
+
+  const user = router.db.get('users').find(
+    (candidate) => String(candidate.email || '').toLowerCase() === email
+  ).value();
+  if (!user) return res.json({ message: genericMessage });
+
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = hashResetToken(token);
+  const expiresAt = Date.now() + passwordResetMaxAgeMs;
+  const collection = router.db.get('passwordResetTokens');
+  collection.remove((item) => item.userId === user.id || Number(item.expiresAt) <= Date.now()).write();
+  collection.push({
+    id: `password-reset-${crypto.randomBytes(12).toString('hex')}`,
+    userId: user.id,
+    tokenHash,
+    expiresAt,
+    createdAt: new Date().toISOString(),
+  }).write();
+
+  const configuredAppUrl = String(process.env.PUBLIC_APP_URL || '').replace(/\/$/, '');
+  const developmentOrigin = process.env.NODE_ENV !== 'production'
+    ? String(req.headers.origin || 'http://localhost:5173').replace(/\/$/, '')
+    : '';
+  const appUrl = configuredAppUrl || developmentOrigin;
+  const resetUrl = appUrl ? `${appUrl}/reset-password?token=${encodeURIComponent(token)}` : '';
+  if (resetUrl) {
+    try {
+      await sendPasswordResetEmail(email, resetUrl);
+    } catch (error) {
+      console.error('[password-reset] Failed to send email:', error instanceof Error ? error.message : error);
+    }
+  }
+
+  res.json({
+    message: genericMessage,
+    ...(process.env.NODE_ENV !== 'production' && resetUrl ? { previewUrl: resetUrl } : {}),
+  });
+});
+
+server.post('/auth/reset-password', (req, res) => {
+  const token = String(req.body?.token || '');
+  const newPassword = String(req.body?.newPassword || '');
+  if (newPassword.length < 6 || newPassword.length > 128) {
+    return res.status(400).json({ error: '新密码需要 6 至 128 个字符' });
+  }
+  if (token.length < 32 || token.length > 256) {
+    return res.status(400).json({ error: '重置链接无效或已过期，请重新申请' });
+  }
+
+  const tokenHash = hashResetToken(token);
+  const record = router.db.get('passwordResetTokens').find({ tokenHash }).value();
+  if (!record || Number(record.expiresAt) <= Date.now()) {
+    if (record) router.db.get('passwordResetTokens').remove({ id: record.id }).write();
+    return res.status(400).json({ error: '重置链接无效或已过期，请重新申请' });
+  }
+
+  const userChain = router.db.get('users').find({ id: record.userId });
+  if (!userChain.value()) {
+    router.db.get('passwordResetTokens').remove({ id: record.id }).write();
+    return res.status(400).json({ error: '重置链接无效或已过期，请重新申请' });
+  }
+
+  userChain.assign(hashPassword(newPassword)).unset('password').write();
+  router.db.get('passwordResetTokens').remove((item) => item.userId === record.userId).write();
+  clearSessionCookie(res);
+  res.json({ message: '密码已重置，请使用新密码登录' });
 });
 
 server.post('/auth/register', (req, res) => {

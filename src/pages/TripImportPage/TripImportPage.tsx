@@ -1,26 +1,21 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Image as ImageIcon, Link2, LoaderCircle, MapPin, Sparkles } from 'lucide-react';
+import { FileText, LoaderCircle, MapPin, Sparkles } from 'lucide-react';
 import { Header } from '../../components/layout/Header';
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Button } from '../../components/ui/Button';
 import { fetchAllPOIs } from '../../api/server';
-import { apiUrl } from '../../api/config';
 import { generateGuide } from '../../api/mock/guideGenerator';
 import { useGuideStore } from '../../stores/useGuideStore';
 import type { POI } from '../../types/poi';
 
-type InputType = 'text' | 'url' | 'image';
 type Candidate = { poi: POI; selected: boolean };
 
 const normalize = (value: string) => value.normalize('NFKC').replace(/[\s·•・，。、“”‘’：:（）()\[\]]/g, '').toLocaleLowerCase('zh-CN');
 
 export const TripImportPage: React.FC = () => {
   const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [inputType, setInputType] = useState<InputType>('text');
   const [source, setSource] = useState('');
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [title, setTitle] = useState('导入的旅行攻略');
   const [days, setDays] = useState(3);
@@ -48,30 +43,12 @@ export const TripImportPage: React.FC = () => {
   const analyze = async () => {
     setBusy(true); setWarnings([]); setProgress('正在读取攻略…');
     try {
-      let text = source.trim();
-      if (inputType === 'url') {
-        const response = await fetch(apiUrl('/imports/preview'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: source.trim() }) });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error || '链接读取失败');
-        text = payload.text || '';
-        if (payload.title) setTitle(payload.title);
-        if (payload.warning) setWarnings([payload.warning]);
-      }
-      if (inputType === 'image') {
-        if (!imageFile) throw new Error('请先选择攻略截图');
-        setProgress('正在识别截图文字，首次使用可能需要稍等…');
-        const BrowserTextDetector = (window as unknown as { TextDetector?: new () => { detect: (image: ImageBitmap) => Promise<Array<{ rawValue: string }>> } }).TextDetector;
-        if (!BrowserTextDetector) throw new Error('当前浏览器不支持本地截图文字识别，请使用最新版 Chrome，或改为粘贴攻略文字');
-        const bitmap = await createImageBitmap(imageFile);
-        const blocks = await new BrowserTextDetector().detect(bitmap);
-        bitmap.close();
-        text = blocks.map((block) => block.rawValue).join('\n');
-      }
+      const text = source.trim();
       if (!text.trim()) throw new Error('没有读取到可识别的攻略文字');
       setProgress('正在匹配景点、餐馆和住宿…');
       await parseCandidates(text);
     } catch (error) {
-      setWarnings([error instanceof Error ? error.message : '攻略识别失败', '如果平台限制公开访问，请粘贴攻略正文或上传截图。']);
+      setWarnings([error instanceof Error ? error.message : '攻略识别失败', '请粘贴包含完整地点名称、城市和每天安排的攻略文字。']);
     } finally { setBusy(false); setProgress(''); }
   };
 
@@ -93,17 +70,33 @@ export const TripImportPage: React.FC = () => {
     } finally { setBusy(false); setProgress(''); }
   };
 
-  const tabs: { value: InputType; label: string; icon: React.ElementType }[] = [
-    { value: 'text', label: '粘贴文字', icon: FileText }, { value: 'url', label: '公开链接', icon: Link2 }, { value: 'image', label: '攻略截图', icon: ImageIcon },
-  ];
-
   return <PageContainer><Header showBack title="智能导入攻略" /><div className="pt-20 pb-24">
     <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl">
-      <div className="grid grid-cols-3 gap-2">{tabs.map((tab) => <button key={tab.value} onClick={() => { setInputType(tab.value); setCandidates([]); }} className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm ${inputType === tab.value ? 'bg-primary text-white' : 'bg-white/5 text-white/50'}`}><tab.icon size={15} />{tab.label}</button>)}</div>
-      {inputType !== 'image' ? <textarea value={source} onChange={(event) => setSource(event.target.value)} rows={8} placeholder={inputType === 'url' ? '粘贴无需登录即可打开的攻略链接' : '粘贴行程攻略、地点清单或每天安排…'} className="mt-4 w-full resize-none rounded-xl border border-white/10 bg-black/25 p-3 text-sm text-white outline-none placeholder:text-white/30" /> : <div className="mt-4"><input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(event) => setImageFile(event.target.files?.[0] || null)} /><button onClick={() => inputRef.current?.click()} className="grid min-h-44 w-full place-items-center rounded-xl border border-dashed border-white/20 bg-black/20 text-sm text-white/50"><span className="text-center"><ImageIcon size={30} className="mx-auto mb-2" />{imageFile ? imageFile.name : '选择攻略截图（支持中文识别）'}</span></button></div>}
-      <Button className="mt-4 w-full" onClick={analyze} disabled={busy || (inputType !== 'image' && !source.trim())}>{busy ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />}{progress || '开始识别'}</Button>
+      <div className="flex items-center gap-2 text-sm font-semibold text-white"><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-white"><FileText size={17} /></span>粘贴攻略文字</div>
+      <textarea value={source} onChange={(event) => setSource(event.target.value)} rows={8} placeholder="粘贴行程攻略、地点清单或每天安排…" className="mt-4 w-full resize-none rounded-xl border border-white/10 bg-black/25 p-3 text-sm text-white outline-none placeholder:text-white/30" />
+      <Button className="mt-4 w-full" onClick={analyze} disabled={busy || !source.trim()}>{busy ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />}{progress || '开始识别'}</Button>
       {warnings.map((warning) => <p key={warning} className="mt-2 text-xs text-amber-200">{warning}</p>)}
     </div>
+
+    {candidates.length === 0 && <section className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl">
+      <div>
+        <h2 className="font-bold text-white">如何使用</h2>
+        <p className="mt-1 text-xs leading-5 text-white/45">选择一种导入方式，识别后先核对地点，再生成可编辑的每日行程。</p>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {[
+          { title: '1. 复制攻略', description: '复制包含城市、地点名称、每天安排和行程天数的攻略文字。' },
+          { title: '2. 粘贴并识别', description: '将文字粘贴到上方输入框，然后点击“开始识别”。' },
+          { title: '3. 核对后生成', description: '取消错误地点，调整行程名称和天数，再生成每日路线。' },
+        ].map((item) => <div key={item.title} className="rounded-xl border border-white/10 bg-black/15 p-4">
+          <p className="text-sm font-semibold text-white">{item.title}</p>
+          <p className="mt-2 text-xs leading-5 text-white/45">{item.description}</p>
+        </div>)}
+      </div>
+      <div className="mt-4 rounded-xl border border-cyan-300/15 bg-cyan-300/[0.06] px-4 py-3 text-xs leading-5 text-cyan-100/70">
+        识别完成后可以取消错误地点、调整行程名称和天数。生成后的景点、三餐与住宿仍可在行程详情中继续编辑。
+      </div>
+    </section>}
 
     {candidates.length > 0 && <div className="mt-5 space-y-4">
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><label className="text-xs text-white/45">行程名称</label><input value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 w-full bg-transparent font-bold text-white outline-none" /><div className="mt-3 flex items-center gap-3"><label className="text-xs text-white/45">天数</label><input type="number" min={1} max={14} value={days} onChange={(event) => setDays(Math.max(1, Math.min(14, Number(event.target.value))))} className="w-20 rounded-lg bg-white/10 px-2 py-1 text-white outline-none" /><span className="text-xs text-white/35">已识别 {candidates.length} 个地点</span></div></div>

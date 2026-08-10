@@ -211,9 +211,9 @@ export const AuthPage: React.FC = () => {
             {/* Forgot password (login only) */}
             {isLogin && (
               <div className="text-right">
-                <button type="button" className="text-sm text-purple-400/70 hover:text-purple-400 transition-colors">
+                <Link to="/forgot-password" className="text-sm text-purple-400/70 hover:text-purple-400 transition-colors">
                   忘记密码？
-                </button>
+                </Link>
               </div>
             )}
 

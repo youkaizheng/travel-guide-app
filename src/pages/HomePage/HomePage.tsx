@@ -28,15 +28,14 @@ export const HomePage: React.FC = () => {
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
   const { data: searchResults } = useCitySearch(query);
-  const hotCities = cities.slice(0, 10);
+  const hotCities = cities.slice(0, 36);
+  const scrollingCities = hotCities.length > 0 ? [...hotCities, ...hotCities] : [];
 
   // Hot cities auto-scroll ref
   const hotCitiesRef = useRef<HTMLDivElement>(null);
   const isHotCitiesHoveredRef = useRef(false);
-  const [isHotCitiesHovered, setIsHotCitiesHovered] = useState(false);
 
   const handleHotCitiesHover = (hovered: boolean) => {
-    setIsHotCitiesHovered(hovered);
     isHotCitiesHoveredRef.current = hovered;
   };
 
@@ -51,10 +50,13 @@ export const HomePage: React.FC = () => {
 
     const scroll = () => {
       if (!container) return;
-      if (!isHotCitiesHoveredRef.current) {
+      if (isHotCitiesHoveredRef.current) {
+        scrollPos = container.scrollLeft;
+      } else {
         scrollPos += speed;
-        if (scrollPos >= container.scrollWidth - container.clientWidth) {
-          scrollPos = 0;
+        const loopWidth = container.scrollWidth / 2;
+        if (loopWidth > 0 && scrollPos >= loopWidth) {
+          scrollPos -= loopWidth;
         }
         container.scrollLeft = scrollPos;
       }
@@ -336,9 +338,9 @@ export const HomePage: React.FC = () => {
             onMouseLeave={() => handleHotCitiesHover(false)}
             className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 scrollbar-hide"
           >
-            {hotCities.map((city, i) => (
+            {scrollingCities.map((city, i) => (
               <motion.div
-                key={city.id}
+                key={`${city.id}-${i >= hotCities.length ? 'repeat' : 'primary'}`}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.8 + i * 0.05 }}

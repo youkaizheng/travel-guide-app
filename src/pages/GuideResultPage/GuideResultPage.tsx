@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users } from 'lucide-react';
 import { useGuideStore, type PoiStatus, type SavedGuide } from '../../stores/useGuideStore';
 import { useFavoriteStore } from '../../stores/useFavoriteStore';
-import { formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
+import { calculateTimeSlotsCost, formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
 import { getBudgetConfig } from '../../constants/budget';
 import { Header } from '../../components/layout/Header';
 import { PageContainer } from '../../components/layout/PageContainer';
@@ -16,7 +16,6 @@ import { manualSync } from '../../hooks/useDataSync';
 import { hasDisplayableSchedule } from '../../utils/guideStats';
 import type { POI } from '../../types/poi';
 import type { TimeSlot } from '../../types/guide';
-import { apiUrl } from '../../api/config';
 
 export const GuideResultPage: React.FC = () => {
   const navigate = useNavigate();
@@ -228,7 +227,7 @@ export const GuideResultPage: React.FC = () => {
     const dayPlans = guide.dayPlans.map((day, index) => index === dayIndex ? {
       ...day,
       slots,
-      estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)),
+      estimatedCost: calculateTimeSlotsCost(slots),
     } : day);
     updateCurrentGuide({ ...guide, dayPlans, totalEstimatedCost: dayPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
   };
@@ -240,7 +239,7 @@ export const GuideResultPage: React.FC = () => {
     const nextPlans = guide.dayPlans.map((day, index) => {
       const slots = index === fromDayIndex ? day.slots.filter((_, itemIndex) => itemIndex !== slotIndex)
         : index === targetDayIndex ? [...day.slots, moving] : day.slots;
-      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+      return { ...day, slots, estimatedCost: calculateTimeSlotsCost(slots) };
     });
     updateCurrentGuide({ ...guide, dayPlans: nextPlans, totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
   };
@@ -250,7 +249,7 @@ export const GuideResultPage: React.FC = () => {
     if (!moving) return;
     const nextPlans = guide.dayPlans.map((day, index) => {
       const slots = index === dayIndex ? day.slots.filter((_, itemIndex) => itemIndex !== slotIndex) : day.slots;
-      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+      return { ...day, slots, estimatedCost: calculateTimeSlotsCost(slots) };
     });
     updateCurrentGuide({ ...guide, dayPlans: nextPlans, unscheduledItems: [...(guide.unscheduledItems || []), moving], totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
   };
@@ -261,36 +260,9 @@ export const GuideResultPage: React.FC = () => {
     if (!moving) return;
     const nextPlans = guide.dayPlans.map((day, index) => {
       const slots = index === targetDayIndex ? [...day.slots, moving] : day.slots;
-      return { ...day, slots, estimatedCost: Math.round(slots.reduce((sum, slot) => sum + (Number.isFinite(slot.poi.price) ? slot.poi.price : 0), 0)) };
+      return { ...day, slots, estimatedCost: calculateTimeSlotsCost(slots) };
     });
     updateCurrentGuide({ ...guide, dayPlans: nextPlans, unscheduledItems: pool.filter((_, index) => index !== poolIndex), totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
-  };
-
-  const shareTrip = async () => {
-    saveCurrentGuide();
-    try {
-      const response = await fetch(apiUrl(`/trips/${encodeURIComponent(guide.id)}/share`), { method: 'POST' });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || '创建分享失败');
-      const url = `${window.location.origin}${payload.url}`;
-      await navigator.clipboard.writeText(url).catch(() => undefined);
-      window.prompt('只读分享链接已生成并复制：', url);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : '创建分享失败');
-    }
-  };
-
-  const inviteFriend = async () => {
-    const email = window.prompt('输入已注册好友的邮箱：');
-    if (!email?.trim()) return;
-    try {
-      const response = await fetch(apiUrl(`/trips/${encodeURIComponent(guide.id)}/members`), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), role: 'editor' }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || '邀请失败');
-      window.alert(`已邀请 ${payload.user?.username || email} 共同编辑`);
-    } catch (error) { window.alert(error instanceof Error ? error.message : '邀请失败'); }
   };
 
   // Completed summary card view
@@ -546,7 +518,7 @@ export const GuideResultPage: React.FC = () => {
         </div>
         {canEdit && <div className={`mt-3 grid ${isOwner ? 'grid-cols-3' : 'grid-cols-1'} gap-3`}>
           <Button variant="outline" onClick={() => setEditMode((value) => !value)}><Pencil size={17} />{editMode ? '完成编辑' : '编辑行程'}</Button>
-          {isOwner && <Button variant="outline" onClick={shareTrip}><Share2 size={17} />快速分享</Button>}
+          {isOwner && <Button variant="outline" onClick={() => { saveCurrentGuide(); navigate(`/trips/${guide.id}/manage`); }}><Share2 size={17} />分享链接</Button>}
           {isOwner && <Button variant="outline" onClick={() => navigate(`/trips/${guide.id}/manage`)}><Users size={17} />协作管理</Button>}
         </div>}
       </div>

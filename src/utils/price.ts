@@ -1,4 +1,4 @@
-import type { BudgetLevel } from '../types/guide';
+import type { BudgetLevel, DayPlan, TimeSlot } from '../types/guide';
 import type { POI } from '../types/poi';
 import { getBudgetConfig } from '../constants/budget';
 
@@ -46,26 +46,28 @@ export const formatPoiPrice = (poi: {
 export const formatPoiRating = (poi: { rating: number; ratingSource?: string }) =>
   poi.ratingSource === 'unrated' || !(poi.rating > 0) ? '暂无评分' : poi.rating.toFixed(1);
 
-export const calculateSelectedRouteCost = (pois: POI[], days: number) => {
-  const knownPrice = (poi: POI) => poi.priceUnknown ? 0 : Math.max(0, Number(poi.price) || 0);
-  const spots = pois.filter((poi) => poi.type === 'spot');
-  const restaurants = pois.filter((poi) => poi.type === 'restaurant');
-  const hotel = pois.find((poi) => poi.type === 'hotel');
-  const mealSlots = Math.max(0, days * 3);
-  const spotCost = spots.reduce((sum, poi) => sum + knownPrice(poi), 0);
-  const mealCost = restaurants.length === 0
-    ? 0
-    : Array.from({ length: mealSlots }, (_, index) => knownPrice(restaurants[index % restaurants.length]))
-      .reduce((sum, price) => sum + price, 0);
-  const hotelCost = hotel ? knownPrice(hotel) * Math.max(1, days) : 0;
-  const unknownCount = pois.filter((poi) => poi.priceUnknown).length;
+export const getTimeSlotCost = (slot: TimeSlot): number =>
+  slot.poi.priceUnknown ? 0 : Math.max(0, Number(slot.poi.price) || 0);
+
+export const calculateTimeSlotsCost = (slots: TimeSlot[]): number =>
+  Math.round(slots.reduce((sum, slot) => sum + getTimeSlotCost(slot), 0));
+
+export const calculatePlannedRouteCost = (dayPlans: DayPlan[]) => {
+  const slots = dayPlans.flatMap((dayPlan) => dayPlan.slots);
+  const sumType = (type: POI['type']) => slots
+    .filter((slot) => slot.poi.type === type)
+    .reduce((sum, slot) => sum + getTimeSlotCost(slot), 0);
+
+  const spotCost = sumType('spot');
+  const mealCost = sumType('restaurant');
+  const hotelCost = sumType('hotel');
 
   return {
     total: Math.round(spotCost + mealCost + hotelCost),
     spotCost: Math.round(spotCost),
     mealCost: Math.round(mealCost),
     hotelCost: Math.round(hotelCost),
-    unknownCount,
+    unknownCount: slots.filter((slot) => slot.poi.priceUnknown).length,
   };
 };
 
