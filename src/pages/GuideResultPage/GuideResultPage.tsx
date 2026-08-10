@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users, LoaderCircle } from 'lucide-react';
-import { useGuideStore, type PoiStatus, type SavedGuide } from '../../stores/useGuideStore';
+import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users, LoaderCircle } from 'lucide-react';
+import { useGuideStore, type PoiStatus } from '../../stores/useGuideStore';
 import { useFavoriteStore } from '../../stores/useFavoriteStore';
 import { calculateTimeSlotsCost, formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
 import { getBudgetConfig } from '../../constants/budget';
@@ -13,7 +13,6 @@ import { Badge } from '../../components/ui/Badge';
 import { PoiReviewModal } from '../../components/PoiReviewModal';
 import { VisitorPhotoSection } from '../../components/VisitorPhotoSection';
 import { manualSync } from '../../hooks/useDataSync';
-import { hasDisplayableSchedule } from '../../utils/guideStats';
 import type { POI } from '../../types/poi';
 import type { TimeSlot } from '../../types/guide';
 
@@ -28,12 +27,10 @@ export const GuideResultPage: React.FC = () => {
   const isLoadingFromServer = useGuideStore((state) => state.isLoadingFromServer);
   const saveCurrentGuide = useGuideStore((s) => s.saveCurrentGuide);
   const loadSavedGuide = useGuideStore((s) => s.loadSavedGuide);
-  const deleteSavedGuide = useGuideStore((s) => s.deleteSavedGuide);
   const setPoiStatus = useGuideStore((s) => s.setPoiStatus);
   const updateCurrentGuide = useGuideStore((s) => s.updateCurrentGuide);
   const [activeDay, setActiveDay] = useState(0);
   const [reviewingPoi, setReviewingPoi] = useState<POI | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const autoJumpTriggered = useRef(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -51,10 +48,6 @@ export const GuideResultPage: React.FC = () => {
       loadSavedGuide(routeSavedGuide);
     }
   }, [tripId, routeSavedGuide, guide, loadSavedGuide]);
-  const displayableSavedGuides = useMemo(
-    () => savedGuides.filter(hasDisplayableSchedule),
-    [savedGuides]
-  );
   const dayPlans = useMemo(
     () => (Array.isArray(guide?.dayPlans) ? guide.dayPlans.filter((day) => Array.isArray(day?.slots)) : []),
     [guide]
@@ -63,18 +56,10 @@ export const GuideResultPage: React.FC = () => {
   const canEdit = currentSavedGuide?.collaboration?.role !== 'viewer';
   const isOwner = !currentSavedGuide?.collaboration;
 
-  const handleLoadSavedGuide = (savedGuide: SavedGuide) => {
-    setActiveDay(0);
-    setExpanded(false);
-    setEditMode(false);
-    navigate(`/trips/${encodeURIComponent(savedGuide.guide.id)}`);
-  };
-
   const handleExitGuide = () => {
     // 离开详情前保存当前攻略和完成进度，再回到同一路由下的攻略列表。
     saveCurrentGuide();
     setActiveDay(0);
-    setExpanded(false);
     navigate('/trips');
   };
 
@@ -158,64 +143,17 @@ export const GuideResultPage: React.FC = () => {
     const currentGuideHasNoSchedule = Boolean(guide);
     return (
       <PageContainer>
-        <Header showBack title="我的攻略" />
+        <Header showBack onBack={() => navigate('/trips')} title="我的攻略" />
         <div className="pt-16 pb-24">
-          {/* Saved Guides */}
-          {displayableSavedGuides.length > 0 && (
-            <div className="mb-6">
-              <h3 className="font-bold text-text-primary mb-3">已保存的攻略</h3>
-              <div className="space-y-3">
-                {displayableSavedGuides
-                  .filter((savedGuide) => savedGuide.guide.id !== guide?.id)
-                  .map((sg) => {
-                  const completed = Object.values(sg.poiStatuses || {}).filter((s) => s === 'completed').length;
-                  const total = Object.keys(sg.poiStatuses || {}).length ||
-                    (Array.isArray(sg.guide.dayPlans)
-                      ? sg.guide.dayPlans.reduce((sum, day) => sum + (Array.isArray(day?.slots) ? day.slots.length : 0), 0)
-                      : 0);
-                  return (
-                    <motion.div
-                      key={sg.guide.id}
-                      whileTap={{ scale: 0.98 }}
-                      className="flex items-center gap-3 p-4 bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl cursor-pointer"
-                      onClick={() => handleLoadSavedGuide(sg)}
-                    >
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/30 to-cyan-500/30 flex items-center justify-center flex-shrink-0">
-                        <MapPin size={20} className="text-purple-400" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-text-primary truncate">{sg.guide.cityName} · {sg.guide.days}天行程</div>
-                        <div className="text-xs text-text-muted mt-0.5">
-                          {completed}/{total} 已完成 · {sg.tripReview ? `${sg.tripReview.rating}星评价` : '未评价'}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <button
-                          onClick={(e) => { e.stopPropagation(); deleteSavedGuide(sg.guide.id); }}
-                          className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-                        >
-                          <Trash2 size={16} className="text-white/30 hover:text-red-400" />
-                        </button>
-                        <ChevronRight size={18} className="text-white/30" />
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           <div className="text-center">
             <MapPin size={48} className="text-text-muted mx-auto mb-4" />
             <p className="text-text-muted mb-4">
               {currentGuideHasNoSchedule
-                ? '这条旧攻略没有可显示的日程详情，请选择其他攻略或重新生成'
-                : displayableSavedGuides.length > 0
-                  ? '选择一个攻略或创建新的'
-                  : '还没有生成攻略'}
+                ? '这条旧攻略没有可显示的日程详情，请返回行程列表选择其他攻略或重新生成'
+                : '还没有生成攻略'}
             </p>
             <div className="flex flex-col items-center gap-3">
-              <Button onClick={() => navigate('/search')}>去搜索目的地</Button>
+              <Button onClick={() => navigate('/trips')}>返回行程列表</Button>
               <button
                 onClick={handleManualSync}
                 disabled={isSyncing}
@@ -281,118 +219,6 @@ export const GuideResultPage: React.FC = () => {
     });
     updateCurrentGuide({ ...guide, dayPlans: nextPlans, unscheduledItems: pool.filter((_, index) => index !== poolIndex), totalEstimatedCost: nextPlans.reduce((sum, day) => sum + day.estimatedCost, 0) });
   };
-
-  // Completed summary card view
-  if (stats.allDone && !expanded) {
-    return (
-      <PageContainer>
-        <Header showBack onBack={handleExitGuide} title="我的攻略" />
-        <div className="pt-16 pb-24">
-          <GuideExitBar onExit={handleExitGuide} />
-          {/* Saved Guides */}
-          {displayableSavedGuides.filter((sg) => sg.guide.id !== guide.id).length > 0 && (
-            <div className="mb-6">
-              <h3 className="font-bold text-text-primary mb-3">历史攻略</h3>
-              <div className="space-y-3">
-                {displayableSavedGuides
-                  .filter((sg) => sg.guide.id !== guide.id)
-                  .map((sg) => {
-                    const completed = Object.values(sg.poiStatuses || {}).filter((s) => s === 'completed').length;
-                    const total = Object.keys(sg.poiStatuses || {}).length ||
-                      (Array.isArray(sg.guide.dayPlans)
-                        ? sg.guide.dayPlans.reduce((sum, day) => sum + (Array.isArray(day?.slots) ? day.slots.length : 0), 0)
-                        : 0);
-                    return (
-                      <motion.div
-                        key={sg.guide.id}
-                        whileTap={{ scale: 0.98 }}
-                        className="flex items-center gap-3 p-4 bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl cursor-pointer"
-                        onClick={() => handleLoadSavedGuide(sg)}
-                      >
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/30 to-cyan-500/30 flex items-center justify-center flex-shrink-0">
-                          <MapPin size={20} className="text-purple-400" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="font-bold text-text-primary truncate">{sg.guide.cityName} · {sg.guide.days}天行程</div>
-                          <div className="text-xs text-text-muted mt-0.5">
-                            {completed}/{total} 已完成 · {sg.tripReview ? `${sg.tripReview.rating}星评价` : '未评价'}
-                          </div>
-                        </div>
-                        <ChevronRight size={18} className="text-white/30 flex-shrink-0" />
-                      </motion.div>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
-
-          {/* Current completed trip summary card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-gradient-to-r from-purple-500/10 to-cyan-500/10 border border-purple-500/20 backdrop-blur-xl rounded-2xl overflow-hidden mb-4 cursor-pointer"
-            onClick={() => setExpanded(true)}
-          >
-            <div className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-xl font-bold text-text-primary">{guide.cityName} · {guide.days}天行程</h2>
-                <Badge color={budgetConfig.color} bgColor={budgetConfig.bgColor}>
-                  {budgetConfig.name}
-                </Badge>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-text-secondary mb-3">
-                <div className="flex items-center gap-1">
-                  <Calendar size={14} className="text-primary" />
-                  <span>{guide.days}天</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Wallet size={14} className="text-primary" />
-                  <span>预估 {formatPrice(guide.totalEstimatedCost)}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <MapPin size={14} className="text-primary" />
-                  <span>{allPoiIds.length} 个地点</span>
-                </div>
-              </div>
-              <div className="mt-2">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="text-white/50">行程进度</span>
-                  <span className="text-white/70">
-                    {stats.completed} 完成 · {stats.skipped} 跳过 · {stats.total - stats.finished} 待定
-                  </span>
-                </div>
-                <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full" style={{ width: '100%' }} />
-                </div>
-              </div>
-              {/* Trip review stars */}
-              {tripReview && (
-                <div className="flex items-center gap-1 mt-3">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={14} className={s <= tripReview!.rating ? 'text-yellow-400 fill-yellow-400' : 'text-white/15'} />
-                  ))}
-                  <span className="text-xs text-white/40 ml-1.5">{tripReview.comment || '已评价'}</span>
-                </div>
-              )}
-              <div className="flex items-center justify-center mt-3 text-xs text-white/40">
-                <ChevronRight size={14} /> 点击查看详细攻略
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Actions after completion */}
-          <div className="flex gap-3 mt-4">
-            <Button variant="outline" className="flex-1" onClick={() => navigate(`/trips/${guide.id}/map`)}>
-              <Map size={18} /> 查看地图
-            </Button>
-            <Button className="flex-1" onClick={() => navigate('/trip-review')}>
-              <Star size={18} /> {tripReview ? '查看评价' : '评价行程'}
-            </Button>
-          </div>
-        </div>
-      </PageContainer>
-    );
-  }
 
   return (
     <PageContainer>
@@ -524,11 +350,7 @@ export const GuideResultPage: React.FC = () => {
           <Button variant="outline" className="flex-1" onClick={() => navigate(`/trips/${guide.id}/map`)}>
             <Map size={18} /> 查看地图
           </Button>
-          {stats.allDone && (
-            <Button className="flex-1" onClick={() => setExpanded(false)}>
-              <CheckCircle2 size={18} /> 收起
-            </Button>
-          )}
+          {stats.allDone && <Button className="flex-1" onClick={() => navigate('/trip-review')}><Star size={18} />{tripReview ? '查看评价' : '评价行程'}</Button>}
           <Button variant="secondary" className="flex-1" onClick={() => navigate('/preferences')}>
             <RotateCcw size={18} /> 重新生成
           </Button>
