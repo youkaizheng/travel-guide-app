@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users } from 'lucide-react';
+import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, ChevronRight, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users, LoaderCircle } from 'lucide-react';
 import { useGuideStore, type PoiStatus, type SavedGuide } from '../../stores/useGuideStore';
 import { useFavoriteStore } from '../../stores/useFavoriteStore';
 import { calculateTimeSlotsCost, formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
@@ -25,6 +25,7 @@ export const GuideResultPage: React.FC = () => {
   const poiReviews = useGuideStore((state) => state.poiReviews);
   const tripReview = useGuideStore((state) => state.tripReview);
   const savedGuides = useGuideStore((state) => state.savedGuides);
+  const isLoadingFromServer = useGuideStore((state) => state.isLoadingFromServer);
   const saveCurrentGuide = useGuideStore((s) => s.saveCurrentGuide);
   const loadSavedGuide = useGuideStore((s) => s.loadSavedGuide);
   const deleteSavedGuide = useGuideStore((s) => s.deleteSavedGuide);
@@ -37,11 +38,19 @@ export const GuideResultPage: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [editMode, setEditMode] = useState(false);
 
+  const routeSavedGuide = useMemo(
+    () => savedGuides.find((item) => item.guide.id === tripId),
+    [savedGuides, tripId]
+  );
+
   useEffect(() => {
-    if (!tripId || guide?.id === tripId) return;
-    const saved = savedGuides.find((item) => item.guide.id === tripId);
-    if (saved) loadSavedGuide(saved);
-  }, [tripId, guide?.id, savedGuides, loadSavedGuide]);
+    if (!tripId || !routeSavedGuide) return;
+    // 地址是当前行程的唯一依据。地址变化或服务端同步出新对象时，
+    // 重新载入对应行程，避免继续显示上一次打开的攻略。
+    if (guide?.id !== tripId || guide !== routeSavedGuide.guide) {
+      loadSavedGuide(routeSavedGuide);
+    }
+  }, [tripId, routeSavedGuide, guide, loadSavedGuide]);
   const displayableSavedGuides = useMemo(
     () => savedGuides.filter(hasDisplayableSchedule),
     [savedGuides]
@@ -50,14 +59,15 @@ export const GuideResultPage: React.FC = () => {
     () => (Array.isArray(guide?.dayPlans) ? guide.dayPlans.filter((day) => Array.isArray(day?.slots)) : []),
     [guide]
   );
-  const currentSavedGuide = savedGuides.find((item) => item.guide.id === guide?.id);
+  const currentSavedGuide = routeSavedGuide || savedGuides.find((item) => item.guide.id === guide?.id);
   const canEdit = currentSavedGuide?.collaboration?.role !== 'viewer';
   const isOwner = !currentSavedGuide?.collaboration;
 
   const handleLoadSavedGuide = (savedGuide: SavedGuide) => {
     setActiveDay(0);
     setExpanded(false);
-    loadSavedGuide(savedGuide);
+    setEditMode(false);
+    navigate(`/trips/${encodeURIComponent(savedGuide.guide.id)}`);
   };
 
   const handleExitGuide = () => {
@@ -136,6 +146,13 @@ export const GuideResultPage: React.FC = () => {
       saveCurrentGuide();
     }
   }, [stats.allDone, guide, saveCurrentGuide]);
+
+  if (tripId && guide?.id !== tripId) {
+    if (routeSavedGuide || isLoadingFromServer) {
+      return <PageContainer><Header showBack onBack={() => navigate('/trips')} title="正在打开行程" /><div className="grid min-h-[60vh] place-items-center"><div className="flex items-center gap-2 text-sm text-white/50"><LoaderCircle size={18} className="animate-spin" />正在载入所选攻略…</div></div></PageContainer>;
+    }
+    return <PageContainer><Header showBack onBack={() => navigate('/trips')} title="行程不存在" /><div className="grid min-h-[60vh] place-items-center text-center"><div><MapPin size={42} className="mx-auto mb-3 text-white/25" /><p className="text-sm text-white/55">没有找到这条行程，它可能已被删除或尚未同步。</p><Button className="mt-4" onClick={() => navigate('/trips')}>返回行程列表</Button></div></div></PageContainer>;
+  }
 
   if (!guide || dayPlans.length === 0) {
     const currentGuideHasNoSchedule = Boolean(guide);
