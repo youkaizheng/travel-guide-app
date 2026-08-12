@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { City } from '../types/city';
 import type { POI, Review } from '../types/poi';
+import type { CityTravelContent } from '../types/travelContent';
 import { API_BASE } from './config';
 
 const api = axios.create({ baseURL: API_BASE });
@@ -42,6 +43,11 @@ export const fetchCityHotels = async (cityId: string): Promise<POI[]> => {
 
 export const fetchCityRestaurants = async (cityId: string): Promise<POI[]> => {
   const { data } = await api.get(`/restaurants?cityId=${cityId}`);
+  return data;
+};
+
+export const fetchCityTravelContent = async (cityId: string): Promise<CityTravelContent> => {
+  const { data } = await api.get(`/travel-content/${encodeURIComponent(cityId)}`);
   return data;
 };
 

@@ -12,7 +12,11 @@
     "start": "node server/index.cjs",
     "data:audit": "node server/scripts/audit-data-quality.mjs",
     "data:enrich": "node server/scripts/enrich-open-data.mjs",
-    "data:repair-cities": "node server/scripts/repair-city-coordinates.mjs"
+    "data:repair-cities": "node server/scripts/repair-city-coordinates.mjs",
+    "data:guides": "node server/scripts/collect-travel-guides.mjs",
+    "data:guides:network": "node server/scripts/collect-travel-guides.mjs --network",
+    "data:wikimedia": "node server/scripts/sync-wikimedia-metadata.mjs",
+    "admin:set-credentials": "node server/scripts/set-admin-credentials.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

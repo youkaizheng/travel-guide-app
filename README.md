@@ -69,3 +69,26 @@ npm run data:enrich
 ```
 
 生产数据更新应采用“小批量、可回滚、先审计后发布”的方式。每条开放数据会保存来源引用、导入时间、价格状态、图片状态和核验状态；未取得可信图片时显示地点专属占位图，不使用其他地点的照片冒充。
+# 全国攻略采集
+
+攻略采集器位于 `server/scripts/collect-travel-guides.mjs`。默认不联网，使用现有城市与地点数据为全部城市生成可追溯的基础攻略：
+
+```bash
+npm run data:guides
+```
+
+配置开放平台密钥或授权数据接口后，可运行开放网络增量采集：
+
+```bash
+npm run data:guides:network
+```
+
+也可以只更新部分城市或来源：
+
+```bash
+node server/scripts/collect-travel-guides.mjs --network --city=beijing,shanghai --providers=wikivoyage,zhihu
+```
+
+采集器提供限速、超时重试、内容指纹去重、城市覆盖统计、来源和许可记录，并在每次写入前创建备份。数据保存在 `travelGuides`，提取后的城市知识保存在 `guideKnowledge`，运行记录保存在 `guideCrawlRuns`。
+
+小红书和大众点评只有在 `*_DATA_LICENSE=authorized` 且配置获授权的数据接口后才会启用；知乎和抖音只调用官方开放平台 API。采集器不会读取浏览器 Cookie、绕过登录、验证码、限流或平台风控，也不会把未获授权的文章全文和图片复制进数据库。

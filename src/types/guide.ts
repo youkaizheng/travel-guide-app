@@ -1,4 +1,5 @@
 import type { POI } from './poi';
+import type { TravelContentSource } from './travelContent';
 
 export type BudgetLevel = 'budget' | 'economy' | 'premium' | 'luxury';
 
@@ -61,6 +62,7 @@ export interface Guide {
   version?: number;
   updatedAt?: string;
   unscheduledItems?: TimeSlot[];
+  sourceCitations?: TravelContentSource[];
 }
 
 export interface TripMember {

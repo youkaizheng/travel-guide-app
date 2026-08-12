@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --admin-bg: #0c0e18;
+  --admin-surface: #11131d;
+  --admin-surface-low: #191b26;
+  --admin-surface-high: #282934;
+  --admin-border: rgba(255, 255, 255, 0.09);
+  --admin-primary: #ff6b35;
+  --admin-purple: #7c3aed;
+  --admin-cyan: #06b6d4;
+  --admin-success: #00c9a7;
+  --admin-danger: #f04452;
+  --admin-text: #ffffff;
+  --admin-muted: #a1a1aa;
+  --admin-radius: 8px;
+  --admin-gutter: 16px;
+}
+
 @layer base {
   html {
     font-family: 'Noto Sans SC', 'Inter', system-ui, sans-serif;

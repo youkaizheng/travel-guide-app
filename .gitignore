@@ -21,6 +21,8 @@ server/data/
 server/data-quality-report*.json
 server/enrichment-report.json
 server/db.enriched.json
+server/guide-collection-report.json
+server/data/crawl-backups/
 
 # Editor directories and files
 .vscode/*

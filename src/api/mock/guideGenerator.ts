@@ -1,6 +1,7 @@
 import type { Guide, GuidePreferences, DayPlan, TimeSlot, BudgetLevel } from '../../types/guide';
 import type { POI } from '../../types/poi';
-import { fetchCitySpots, fetchCityHotels, fetchCityRestaurants, fetchCities } from '../server';
+import type { CityTravelContent } from '../../types/travelContent';
+import { fetchCitySpots, fetchCityHotels, fetchCityRestaurants, fetchCities, fetchCityTravelContent } from '../server';
 import { calculateTimeSlotsCost } from '../../utils/price';
 import { getBudgetConfig } from '../../constants/budget';
 
@@ -185,7 +186,12 @@ const groupSpotsByDay = (orderedSpots: POI[], days: number): POI[][] => {
   return groups;
 };
 
-const selectNearbyHotel = (hotels: POI[], plannedSpots: POI[]) => {
+const knowledgeRank = (id: string, preferredIds: string[]) => {
+  const index = preferredIds.indexOf(id);
+  return index < 0 ? 0 : Math.max(1, preferredIds.length - index);
+};
+
+const selectNearbyHotel = (hotels: POI[], plannedSpots: POI[], knowledgeIds: string[] = []) => {
   if (hotels.length === 0) return undefined;
   if (plannedSpots.length === 0) {
     return [...hotels].sort((a, b) => b.rating - a.rating)[0];
@@ -194,7 +200,9 @@ const selectNearbyHotel = (hotels: POI[], plannedSpots: POI[]) => {
   return [...hotels].sort((a, b) => {
     const averageDistanceA = plannedSpots.reduce((sum, spot) => sum + distanceKm(a, spot), 0) / plannedSpots.length;
     const averageDistanceB = plannedSpots.reduce((sum, spot) => sum + distanceKm(b, spot), 0) / plannedSpots.length;
-    return averageDistanceA - averageDistanceB ||
+    const scoreA = averageDistanceA * 2 - knowledgeRank(a.id, knowledgeIds) * 6 - platformRecommendationScore(a) - a.rating;
+    const scoreB = averageDistanceB * 2 - knowledgeRank(b.id, knowledgeIds) * 6 - platformRecommendationScore(b) - b.rating;
+    return scoreA - scoreB ||
       platformRecommendationScore(b) - platformRecommendationScore(a) ||
       b.rating - a.rating;
   })[0];
@@ -205,6 +213,7 @@ const selectRestaurant = (
   meal: MealKind,
   nearbyPoi: POI | undefined,
   preferredIds: Set<string>,
+  knowledgeIds: string[],
   usageCount: Map<string, number>,
   mealUsageCount: Map<string, number>
 ) => {
@@ -228,11 +237,12 @@ const selectRestaurant = (
       const reusePenalty = (usageCount.get(restaurant.id) || 0) * 300;
       const sameMealReusePenalty = (mealUsageCount.get(`${meal}:${restaurant.id}`) || 0) * 500;
       const preferredBonus = preferredIds.has(restaurant.id) ? -12 : 0;
+      const knowledgeBonus = knowledgeRank(restaurant.id, knowledgeIds) * -18;
       const breakfastBonus = meal === 'breakfast' && isBreakfastFriendly(restaurant)
         ? -80
         : 0;
       const platformBonus = platformRecommendationScore(restaurant) * -3;
-      return openPenalty + distancePenalty + reusePenalty + sameMealReusePenalty + preferredBonus + breakfastBonus + platformBonus - restaurant.rating * 2;
+      return openPenalty + distancePenalty + reusePenalty + sameMealReusePenalty + preferredBonus + knowledgeBonus + breakfastBonus + platformBonus - restaurant.rating * 2;
     };
     return score(a) - score(b);
   })[0];
@@ -318,6 +328,7 @@ export interface GuidePlanningData {
   spots: POI[];
   hotels: POI[];
   restaurants: POI[];
+  knowledge?: CityTravelContent['recommendations'];
 }
 
 export const planGuideDays = (
@@ -334,10 +345,12 @@ export const planGuideDays = (
   const userSpots = userPois.filter((poi) => poi.type === 'spot');
   const userHotels = userPois.filter((poi) => poi.type === 'hotel');
   const userRestaurants = userPois.filter((poi) => poi.type === 'restaurant');
+  const knowledge = data.knowledge || { highlights: [], restaurants: [], stays: [] };
 
   const scoredSpots = [...allSpots].sort((a, b) => {
+    const knowledgeDifference = knowledgeRank(b.id, knowledge.highlights) - knowledgeRank(a.id, knowledge.highlights);
     const scoreDifference = calculateInterestScore(b, interests) - calculateInterestScore(a, interests);
-    return scoreDifference ||
+    return knowledgeDifference || scoreDifference ||
       platformRecommendationScore(b) - platformRecommendationScore(a) ||
       b.rating - a.rating;
   });
@@ -349,7 +362,7 @@ export const planGuideDays = (
 
   const budgetHotels = filterByBudget(allHotels, budgetLevel, 'hotel');
   const hotelPool = budgetHotels.length > 0 ? budgetHotels : allHotels;
-  const selectedHotel = userHotels[0] || selectNearbyHotel(hotelPool, plannedSpots);
+  const selectedHotel = userHotels[0] || selectNearbyHotel(hotelPool, plannedSpots, knowledge.stays);
 
   const budgetRestaurants = filterByBudget(allRestaurants, budgetLevel, 'restaurant');
   // 用户手动选择了餐厅后，只能从这些餐厅中排三餐，不能在生成阶段
@@ -373,6 +386,7 @@ export const planGuideDays = (
       'breakfast',
       selectedHotel || morningSpot,
       preferredRestaurantIds,
+      knowledge.restaurants,
       restaurantUsage,
       restaurantMealUsage
     );
@@ -395,6 +409,7 @@ export const planGuideDays = (
       'lunch',
       lunchNearby,
       preferredRestaurantIds,
+      knowledge.restaurants,
       restaurantUsage,
       restaurantMealUsage
     );
@@ -422,6 +437,7 @@ export const planGuideDays = (
       'dinner',
       afternoonSpot || morningSpot || selectedHotel,
       preferredRestaurantIds,
+      knowledge.restaurants,
       restaurantUsage,
       restaurantMealUsage
     );
@@ -460,11 +476,12 @@ export const generateGuide = async (preferences: GuidePreferences): Promise<Guid
   await new Promise((resolve) => setTimeout(resolve, 800));
 
   const { cityId, days, budgetLevel, interests } = preferences;
-  const [cityList, allSpots, allHotels, allRestaurants] = await Promise.all([
+  const [cityList, allSpots, allHotels, allRestaurants, travelContent] = await Promise.all([
     fetchCities(),
     fetchCitySpots(cityId),
     fetchCityHotels(cityId),
     fetchCityRestaurants(cityId),
+    fetchCityTravelContent(cityId).catch(() => undefined),
   ]);
 
   const city = cityList.find((item) => item.id === cityId);
@@ -474,7 +491,16 @@ export const generateGuide = async (preferences: GuidePreferences): Promise<Guid
     spots: allSpots,
     hotels: allHotels,
     restaurants: allRestaurants,
+    knowledge: travelContent?.recommendations,
   });
+
+  const plannedPoiIds = new Set(dayPlans.flatMap((dayPlan) => dayPlan.slots.map((slot) => slot.poi.id)));
+  const sourceCitations = [
+    ...(travelContent?.guides || []).map((article) => article.source),
+    ...(travelContent?.imageSources || [])
+      .filter((item) => plannedPoiIds.has(item.poiId))
+      .map((item) => item.source),
+  ].filter((source, index, sources) => source.url && sources.findIndex((item) => item.url === source.url) === index);
 
   return {
     id: generateId(),
@@ -486,5 +512,6 @@ export const generateGuide = async (preferences: GuidePreferences): Promise<Guid
     dayPlans,
     totalEstimatedCost: dayPlans.reduce((sum, dayPlan) => sum + dayPlan.estimatedCost, 0),
     createdAt: new Date().toISOString(),
+    sourceCitations,
   };
 };

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users, LoaderCircle } from 'lucide-react';
+import { MapPin, Clock, Star, Heart, Map, RotateCcw, Calendar, Wallet, Check, X, MessageSquare, CheckCircle2, Award, Trash2, RefreshCw, LogOut, Share2, Pencil, ArrowUp, ArrowDown, Users, LoaderCircle, ExternalLink } from 'lucide-react';
 import { useGuideStore, type PoiStatus } from '../../stores/useGuideStore';
 import { useFavoriteStore } from '../../stores/useFavoriteStore';
 import { calculateTimeSlotsCost, formatPrice, formatPoiPrice, formatPoiRating } from '../../utils/price';
@@ -255,6 +255,20 @@ export const GuideResultPage: React.FC = () => {
           <div className="text-xs text-text-muted mb-3">
             总价由下方实际地点逐项相加；住宿按每晚，餐饮和门票按每人计算。
           </div>
+          {guide.sourceCitations && guide.sourceCitations.length > 0 && (
+            <div className="mb-3 rounded-xl border border-cyan-400/15 bg-cyan-400/5 px-3 py-2 text-xs text-white/55">
+              <span className="mr-2 text-cyan-200">规划参考</span>
+              {guide.sourceCitations.slice(0, 6).map((source, index) => (
+                <React.Fragment key={source.url}>
+                  {index > 0 && <span className="mx-1 text-white/20">·</span>}
+                  <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-cyan-200">
+                    {source.name}<ExternalLink size={11} />
+                  </a>
+                  {source.license && <span className="ml-1 text-white/30">({source.license})</span>}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
 
           {editMode && canEdit && <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-cyan-400/20 bg-black/20 p-3 md:grid-cols-4">
             <label className="col-span-2 text-[11px] text-white/45">行程名称<input defaultValue={guide.title || `${guide.cityName}${guide.days}天行程`} onBlur={(event) => updateCurrentGuide({ ...guide, title: event.target.value.trim() })} className="mt-1 w-full rounded-lg bg-white/10 px-2 py-1.5 text-sm text-white outline-none" /></label>

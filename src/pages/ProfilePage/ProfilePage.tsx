@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Navigate } from 'react-router-dom';
 import {
   User, Mail, MapPin, Heart, Settings, LogOut,
-  ChevronRight, Calendar, Star, Shield, HelpCircle, Bell, X, Check, Camera, Upload, RefreshCw
+  ChevronRight, Calendar, Star, Shield, HelpCircle, Bell, X, Check, Camera, Upload, RefreshCw, ShieldCheck
 } from 'lucide-react';
 import { useAuthStore, AVATAR_PRESETS } from '../../stores/useAuthStore';
 import { useGuideStore, type SavedGuide } from '../../stores/useGuideStore';
@@ -38,6 +38,7 @@ export const ProfilePage: React.FC = () => {
   const username = useAuthStore((s) => s.currentUser);
   const email = useAuthStore((s) => s.email);
   const avatar = useAuthStore((s) => s.avatar);
+  const role = useAuthStore((s) => s.role);
   const savedGuides = useGuideStore((s) => s.savedGuides);
   const generatedGuide = useGuideStore((s) => s.generatedGuide);
   const currentPoiStatuses = useGuideStore((s) => s.poiStatuses);
@@ -180,7 +181,7 @@ export const ProfilePage: React.FC = () => {
             </div>
             <div className="flex items-center gap-3 mt-2">
               <span className="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30">
-                旅行达人
+                {role === 'admin' ? '平台管理员' : '旅行达人'}
               </span>
             </div>
           </div>
@@ -234,6 +235,7 @@ export const ProfilePage: React.FC = () => {
       </motion.div>
 
       {/* Menu Groups */}
+      {role === 'admin' && <motion.button initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.98 }} onClick={() => navigate('/admin')} className="mb-6 flex w-full items-center gap-4 rounded-2xl border border-cyan-400/25 bg-gradient-to-r from-cyan-500/15 to-purple-500/15 px-4 py-4 text-left shadow-[0_12px_35px_rgba(6,182,212,0.08)] hover:border-cyan-300/40"><span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-cyan-500 to-purple-500 text-white"><ShieldCheck size={21} /></span><span className="min-w-0 flex-1"><b className="block text-sm text-white">切换到管理后台</b><small className="mt-1 block text-xs text-white/40">管理用户、地点、内容审核与系统设置</small></span><ChevronRight size={17} className="text-cyan-200/60" /></motion.button>}
       {menuGroups.map((group, gi) => (
         <motion.div
           key={group.title}

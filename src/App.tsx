@@ -27,6 +27,8 @@ const TripsPage = React.lazy(() => import('./pages/TripsPage/TripsPage').then(m 
 const TripImportPage = React.lazy(() => import('./pages/TripImportPage/TripImportPage').then(m => ({ default: m.TripImportPage })));
 const SharedTripPage = React.lazy(() => import('./pages/SharedTripPage/SharedTripPage').then(m => ({ default: m.SharedTripPage })));
 const TripManagePage = React.lazy(() => import('./pages/TripManagePage/TripManagePage').then(m => ({ default: m.TripManagePage })));
+const AdminPage = React.lazy(() => import('./pages/AdminPage/AdminPage').then(m => ({ default: m.AdminPage })));
+const AdminLoginPage = React.lazy(() => import('./pages/AdminLoginPage/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
 
 /** Global fixed background layer with landscape image + dark overlay */
 const BackgroundLayer: React.FC = () => {
@@ -100,6 +102,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/account-settings" element={<PageWrapper><AccountSettingsPage /></PageWrapper>} />
         <Route path="/privacy" element={<PageWrapper><PrivacySecurityPage /></PageWrapper>} />
         <Route path="/help" element={<PageWrapper><HelpFeedbackPage /></PageWrapper>} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin/*" element={<AdminPage />} />
       </Routes>
     </AnimatePresence>
   );
@@ -144,6 +148,22 @@ class AppErrorBoundary extends React.Component<
   }
 }
 
+const AppScaffold: React.FC = () => {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+
+  return (
+    <>
+      {!isAdmin && <BackgroundLayer />}
+      <Suspense fallback={<LoadingFallback />}>
+        <AppRoutes />
+      </Suspense>
+      {!isAdmin && <DesktopNav />}
+      {!isAdmin && <BottomNav />}
+    </>
+  );
+};
+
 function App() {
   // 全局数据同步：监听登录状态自动加载/清空用户数据
   useDataSync();
@@ -151,12 +171,7 @@ function App() {
   return (
     <AppErrorBoundary>
       <BrowserRouter>
-        <BackgroundLayer />
-        <Suspense fallback={<LoadingFallback />}>
-          <AppRoutes />
-        </Suspense>
-        <DesktopNav />
-        <BottomNav />
+        <AppScaffold />
       </BrowserRouter>
     </AppErrorBoundary>
   );

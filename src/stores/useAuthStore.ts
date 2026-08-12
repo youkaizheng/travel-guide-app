@@ -7,6 +7,8 @@ export interface UserAccount {
   username: string;
   email: string;
   avatar?: string;
+  role?: 'admin' | 'user';
+  status?: 'active' | 'restricted' | 'banned';
 }
 
 interface SessionResponse {
@@ -21,7 +23,10 @@ interface AuthState {
   email: string;
   avatar: string;
   userId: number | null;
+  role: 'admin' | 'user';
+  status: 'active' | 'restricted' | 'banned';
   login: (usernameOrEmail: string, password: string) => Promise<string | null>;
+  adminLogin: (usernameOrEmail: string, password: string) => Promise<string | null>;
   register: (username: string, email: string, password: string) => Promise<string | null>;
   updateProfile: (data: { username?: string; avatar?: string }) => Promise<string | null>;
   /** 从服务端重新拉取用户信息（头像、用户名等），用于跨设备同步 */
@@ -37,6 +42,8 @@ export const useAuthStore = create<AuthState>()(
       email: '',
       avatar: '🐼',
       userId: null,
+      role: 'user',
+      status: 'active',
 
       login: async (usernameOrEmail, password) => {
         try {
@@ -55,8 +62,27 @@ export const useAuthStore = create<AuthState>()(
             email: user.email,
             avatar: user.avatar || '🐼',
             userId: user.id ?? null,
+            role: user.role || 'user',
+            status: user.status || 'active',
           });
           return null;
+        } catch {
+          return '网络错误，请稍后重试';
+        }
+      },
+
+      adminLogin: async (usernameOrEmail, password) => {
+        try {
+          const resp = await fetch(apiUrl('/auth/admin-login'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identity: usernameOrEmail, password }),
+          });
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) return payload.error || '管理员登录失败';
+          const user = (payload as SessionResponse).user;
+          set({ isLoggedIn: true, currentUser: user.username, email: user.email, avatar: user.avatar || '🐼', userId: user.id ?? null, role: user.role || 'user', status: user.status || 'active' });
+          return user.role === 'admin' ? null : '该账号没有管理员权限';
         } catch {
           return '网络错误，请稍后重试';
         }
@@ -80,6 +106,8 @@ export const useAuthStore = create<AuthState>()(
             email: newUser.email,
             avatar: newUser.avatar || '🐼',
             userId: newUser.id ?? null,
+            role: newUser.role || 'user',
+            status: newUser.status || 'active',
           });
           return null;
         } catch {
@@ -118,7 +146,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           const resp = await fetch(apiUrl('/auth/me'), { signal });
           if (resp.status === 401) {
-            set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null });
+            set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null, role: 'user', status: 'active' });
             return;
           }
           if (!resp.ok || signal?.aborted) return;
@@ -129,6 +157,8 @@ export const useAuthStore = create<AuthState>()(
             currentUser: user.username,
             email: user.email,
             avatar: user.avatar || '🐼',
+            role: user.role || 'user',
+            status: user.status || 'active',
           });
         } catch (err) {
           // AbortError 是主动取消，静默忽略
@@ -139,7 +169,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         void fetch(apiUrl('/auth/logout'), { method: 'POST' }).catch(() => undefined);
-        set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null });
+        set({ isLoggedIn: false, currentUser: '', email: '', avatar: '🐼', userId: null, role: 'user', status: 'active' });
       },
     }),
     {
@@ -150,6 +180,8 @@ export const useAuthStore = create<AuthState>()(
         email: state.email,
         avatar: state.avatar,
         userId: state.userId,
+        role: state.role,
+        status: state.status,
       }),
     }
   )

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Globe, Sparkles } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Globe, Sparkles, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 
 type AuthMode = 'login' | 'register';
@@ -256,6 +256,8 @@ export const AuthPage: React.FC = () => {
             <Sparkles size={12} />
             返回首页探索旅行攻略
           </Link>
+          <span className="mx-3 text-white/15">·</span>
+          <Link to="/admin/login" className="inline-flex items-center gap-1 text-xs text-cyan-300/60 hover:text-cyan-200 transition-colors"><ShieldCheck size={12} />管理员登录</Link>
         </div>
       </motion.div>
     </div>

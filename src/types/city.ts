@@ -12,6 +12,8 @@ export interface City {
   latitude: number;
   longitude: number;
   imageAttribution?: string;
+  imageLicense?: string;
+  imageSourceUrl?: string;
   coordinateSource?: string;
   coordinateSourceId?: string;
   coordinateVerifiedAt?: string;

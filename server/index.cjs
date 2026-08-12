@@ -149,6 +149,7 @@ const migratePublicDatabase = () => {
     };
     mergeCollection('cities');
     for (const collectionName of publicCollections) mergeCollection(collectionName);
+    for (const collectionName of ['travelGuides', 'guideKnowledge', 'guideSources']) mergeCollection(collectionName);
   }
 
   const migrateEmbeddedPoiReferences = (value) => {
@@ -244,7 +245,7 @@ const migratePublicDatabase = () => {
   }
   database.dataMetadata = {
     ...(database.dataMetadata || {}),
-    schemaVersion: 2,
+    schemaVersion: Math.max(3, Number(database.dataMetadata?.schemaVersion || 1)),
     sourcePolicy: '仅持久化开放许可、站内编辑、用户授权或商业授权的数据；地图商业 API 结果不直接入库。',
     publicSeedUpdatedAt: seedDatabase?.dataMetadata?.lastOpenDataEnrichment ||
       database.dataMetadata?.publicSeedUpdatedAt,
@@ -259,6 +260,12 @@ const migratePublicDatabase = () => {
 migratePublicDatabase();
 
 const router = jsonServer.router(databaseFile);
+const configuredAdminEmails = new Set(
+  String(process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+);
 if (!Array.isArray(router.db.get('visitorPhotos').value())) {
   router.db.set('visitorPhotos', []).write();
 }
@@ -268,6 +275,32 @@ if (!Array.isArray(router.db.get('placeComments').value())) {
 if (!Array.isArray(router.db.get('tripShares').value())) router.db.set('tripShares', []).write();
 if (!Array.isArray(router.db.get('tripMembers').value())) router.db.set('tripMembers', []).write();
 if (!Array.isArray(router.db.get('passwordResetTokens').value())) router.db.set('passwordResetTokens', []).write();
+if (!Array.isArray(router.db.get('travelGuides').value())) router.db.set('travelGuides', []).write();
+if (!Array.isArray(router.db.get('guideKnowledge').value())) router.db.set('guideKnowledge', []).write();
+if (!Array.isArray(router.db.get('guideSources').value())) router.db.set('guideSources', []).write();
+if (!Array.isArray(router.db.get('guideCrawlRuns').value())) router.db.set('guideCrawlRuns', []).write();
+if (!router.db.get('systemSettings').value()) {
+  router.db.set('systemSettings', {
+    siteName: '旅行攻略',
+    siteAnnouncement: '',
+    registrationEnabled: true,
+    maintenanceMode: false,
+    autoApproveSafeComments: true,
+    requirePhotoReview: true,
+    maxUploadSizeMb: 5,
+    defaultRecommendedDays: 3,
+    defaultBudgetLevel: 'economy',
+    updatedAt: new Date().toISOString(),
+  }).write();
+}
+router.db.get('users').value().forEach((user) => {
+  const changes = {};
+  if (!user.role || configuredAdminEmails.has(String(user.email || '').toLowerCase())) {
+    changes.role = String(user.username || '').toLowerCase() === 'admin' || configuredAdminEmails.has(String(user.email || '').toLowerCase()) ? 'admin' : 'user';
+  }
+  if (!user.status) changes.status = 'active';
+  if (Object.keys(changes).length > 0) router.db.get('users').find({ id: user.id }).assign(changes).write();
+});
 const middlewares = jsonServer.defaults({
   logger: true,
   static: fs.existsSync(distDirectory) ? distDirectory : undefined,
@@ -295,6 +328,8 @@ const publicUser = (user) => ({
   username: user.username,
   email: user.email,
   avatar: user.avatar || '🐼',
+  role: user.role || (String(user.username || '').toLowerCase() === 'admin' ? 'admin' : 'user'),
+  status: user.status || 'active',
 });
 
 const hashPassword = (password, salt = crypto.randomBytes(16).toString('hex')) => ({
@@ -313,6 +348,49 @@ const verifyPassword = (user, password) => {
 
 const hashResetToken = (token) =>
   crypto.createHash('sha256').update(token).digest('hex');
+
+const assessCommentRisk = (content) => {
+  const text = String(content || '').normalize('NFKC');
+  const reasons = [];
+  let score = 0;
+  const addRisk = (points, reason) => {
+    score += points;
+    if (!reasons.includes(reason)) reasons.push(reason);
+  };
+
+  if (/(?:https?:\/\/|www\.|[a-z0-9-]+\.(?:com|cn|net|org)\b)/i.test(text)) addRisk(45, '包含外部链接');
+  if (/(?:微信|vx|v信|加我|联系我|私聊|qq|群号|手机号|电话)\s*[:：]?\s*[a-z0-9_-]{4,}/i.test(text)) addRisk(45, '疑似联系方式或引流');
+  if (/(?:代购|返现|刷单|博彩|赌博|办证|贷款|裸聊|色情|约炮|毒品|枪支|发票)/i.test(text)) addRisk(60, '命中高风险词');
+  if (/([!?！？。，\w\u4e00-\u9fff])\1{5,}/u.test(text)) addRisk(25, '存在重复刷屏字符');
+  if (/(.{2,12})(?:\1){3,}/u.test(text)) addRisk(30, '存在重复刷屏内容');
+  const symbols = [...text].filter((character) => !/[\p{L}\p{N}\s]/u.test(character)).length;
+  if (text.length >= 8 && symbols / text.length > 0.45) addRisk(25, '符号占比异常');
+  if (text.length < 6) addRisk(18, '内容过短，语义难以判断');
+  if (!/[\p{Script=Han}A-Za-z]/u.test(text)) addRisk(25, '缺少可识别文字');
+
+  const moderationStatus = reasons.length === 0 && score === 0 ? 'approved' : 'pending';
+  return {
+    moderationStatus,
+    moderationMethod: moderationStatus === 'approved' ? 'automatic' : 'manual-review',
+    riskScore: Math.min(100, score),
+    riskLevel: score >= 60 ? 'high' : score >= 30 ? 'medium' : score > 0 ? 'uncertain' : 'low',
+    moderationReasons: reasons,
+    moderatedAt: moderationStatus === 'approved' ? new Date().toISOString() : null,
+  };
+};
+
+const migratePendingCommentModeration = () => {
+  const comments = router.db.get('placeComments').value() || [];
+  let changed = false;
+  comments.forEach((comment) => {
+    if (comment.moderationMethod || !['pending', undefined, null].includes(comment.moderationStatus)) return;
+    Object.assign(comment, assessCommentRisk(comment.content));
+    changed = true;
+  });
+  if (changed) router.db.set('placeComments', comments).write();
+};
+
+migratePendingCommentModeration();
 
 const canCreatePasswordReset = (key) => {
   const now = Date.now();
@@ -395,6 +473,13 @@ const requireOwnedUser = (req, res, next) => {
   next();
 };
 
+const requireAdmin = (req, res, next) => {
+  if (req.authUser?.role !== 'admin' && String(req.authUser?.username || '').toLowerCase() !== 'admin') {
+    return res.status(403).json({ error: '需要管理员权限' });
+  }
+  next();
+};
+
 const setSessionCookie = (res, userId) => {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader(
@@ -450,6 +535,27 @@ server.use((req, _res, next) => {
 server.use(middlewares);
 server.use(jsonServer.bodyParser);
 
+server.use((req, res, next) => {
+  const settings = getSystemSettings();
+  if (!settings.maintenanceMode) return next();
+  const allowedPath = req.path === '/health' || req.path === '/site-config' || req.path === '/auth/admin-login' || req.path === '/auth/logout' || req.path.startsWith('/admin/');
+  if (allowedPath) return next();
+  return res.status(503).json({ error: '网站正在维护，请稍后再试', maintenanceMode: true });
+});
+
+server.get('/site-config', (_req, res) => {
+  const settings = getSystemSettings();
+  res.json({
+    siteName: settings.siteName || '旅行攻略',
+    siteAnnouncement: settings.siteAnnouncement || '',
+    registrationEnabled: settings.registrationEnabled !== false,
+    maintenanceMode: settings.maintenanceMode === true,
+    maxUploadSizeMb: Number(settings.maxUploadSizeMb) || 5,
+    defaultRecommendedDays: Number(settings.defaultRecommendedDays) || 3,
+    defaultBudgetLevel: settings.defaultBudgetLevel || 'economy',
+  });
+});
+
 server.get('/health', (_req, res) => {
   res.json({
     ok: true,
@@ -464,6 +570,7 @@ server.get('/data-status', (_req, res) => {
   const spots = router.db.get('spots').value() || [];
   const hotels = router.db.get('hotels').value() || [];
   const restaurants = router.db.get('restaurants').value() || [];
+  const travelGuides = router.db.get('travelGuides').value() || [];
   const coverage = (items) => new Set(items.map((item) => item.cityId)).size;
   const completeCityIds = new Set(cities.map((city) => city.id).filter((cityId) =>
     spots.some((item) => item.cityId === cityId) &&
@@ -473,14 +580,83 @@ server.get('/data-status', (_req, res) => {
   res.json({
     schemaVersion: router.db.get('dataMetadata.schemaVersion').value() || 1,
     generatedAt: new Date().toISOString(),
-    totals: { cities: cities.length, spots: spots.length, hotels: hotels.length, restaurants: restaurants.length },
+    totals: { cities: cities.length, spots: spots.length, hotels: hotels.length, restaurants: restaurants.length, travelGuides: travelGuides.length },
     coverage: {
       spots: coverage(spots),
       hotels: coverage(hotels),
       restaurants: coverage(restaurants),
       completeCities: completeCityIds.size,
+      guideCities: coverage(travelGuides),
     },
     metadata: router.db.get('dataMetadata').value() || {},
+  });
+});
+
+const getSystemSettings = () => router.db.get('systemSettings').value() || {};
+
+server.get('/travel-content/:cityId', (req, res) => {
+  const cityId = String(req.params.cityId || '');
+  const city = (router.db.get('cities').value() || []).find((item) => String(item.id) === cityId);
+  if (!city) return res.status(404).json({ error: '城市不存在' });
+
+  const guides = (router.db.get('travelGuides').value() || [])
+    .filter((guide) => String(guide.cityId) === cityId);
+  const knowledge = (router.db.get('guideKnowledge').value() || [])
+    .find((item) => String(item.cityId) === cityId) || {};
+  const allPois = [
+    ...(router.db.get('spots').value() || []),
+    ...(router.db.get('hotels').value() || []),
+    ...(router.db.get('restaurants').value() || []),
+  ].filter((poi) => String(poi.cityId) === cityId);
+
+  const imageSources = allPois.flatMap((poi) => (poi.sourceRefs || [])
+    .filter((source) => source.sourceId === 'wikimedia-commons' && source.url)
+    .map((source) => ({
+      poiId: poi.id,
+      poiName: poi.name,
+      source: {
+        id: 'wikimedia-commons',
+        name: 'Wikimedia Commons',
+        url: source.url,
+        license: source.license,
+        attribution: source.attribution,
+      },
+    })));
+  const sourceNames = {
+    editorial: '站内编辑资料',
+    wikivoyage: 'Wikivoyage',
+    'wikimedia-commons': 'Wikimedia Commons',
+    zhihu: '知乎开放平台',
+    douyin: '抖音开放平台',
+    xiaohongshu: '小红书授权数据',
+    dianping: '大众点评授权数据',
+  };
+
+  res.json({
+    cityId,
+    cityName: city.name,
+    recommendedDays: Math.max(1, Number(knowledge.recommendedDays) || 3),
+    recommendations: {
+      highlights: Array.isArray(knowledge.highlights) ? knowledge.highlights : [],
+      restaurants: Array.isArray(knowledge.restaurants) ? knowledge.restaurants : [],
+      stays: Array.isArray(knowledge.stays) ? knowledge.stays : [],
+    },
+    guides: guides.map((guide) => ({
+      id: guide.id,
+      title: guide.title,
+      summary: guide.summary,
+      tags: Array.isArray(guide.tags) ? guide.tags : [],
+      placeIds: Array.isArray(guide.places) ? guide.places.map((place) => place.id).filter(Boolean) : [],
+      collectedAt: guide.collectedAt,
+      source: {
+        id: guide.source?.id || 'editorial',
+        name: guide.source?.name || sourceNames[guide.source?.id] || '站内编辑资料',
+        url: guide.source?.url || '',
+        license: guide.source?.license,
+        attribution: guide.source?.author,
+      },
+    })),
+    imageSources,
   });
 });
 
@@ -627,6 +803,330 @@ server.post('/auth/forgot-password', async (req, res) => {
   });
 });
 
+const adminPlaceCollections = {
+  spot: 'spots',
+  hotel: 'hotels',
+  restaurant: 'restaurants',
+};
+
+const resolvePlace = (poiId) => {
+  for (const [type, collectionName] of Object.entries(adminPlaceCollections)) {
+    const place = router.db.get(collectionName).find({ id: poiId }).value();
+    if (place) return { ...place, type };
+  }
+  return null;
+};
+
+const completedFootprints = (record) => {
+  const statuses = Object.entries(record?.poiStatuses || {});
+  return statuses.filter(([, status]) => status === 'completed').length;
+};
+
+server.get('/admin/overview', requireAuth, requireAdmin, (_req, res) => {
+  const users = router.db.get('users').value() || [];
+  const guides = router.db.get('userGuides').value() || [];
+  const cities = router.db.get('cities').value() || [];
+  const spots = router.db.get('spots').value() || [];
+  const hotels = router.db.get('hotels').value() || [];
+  const restaurants = router.db.get('restaurants').value() || [];
+  const comments = router.db.get('placeComments').value() || [];
+  const photos = router.db.get('visitorPhotos').value() || [];
+  const allPlaces = [...spots, ...hotels, ...restaurants];
+  const pendingComments = comments.filter((item) => (item.moderationStatus || 'pending') === 'pending');
+  const pendingPhotos = photos.filter((item) => (item.moderationStatus || 'pending') === 'pending');
+  const missingCoordinates = allPlaces.filter((item) => !Number.isFinite(Number(item.latitude)) || !Number.isFinite(Number(item.longitude))).length;
+  const missingImages = allPlaces.filter((item) => !(item.image || item.images?.[0])).length;
+  const priceAnomalies = allPlaces.filter((item) => Number(item.price) < 0 || Number(item.price) > 10000).length;
+  const syncIssues = guides.filter((item) => Number(item.guide?.version || 0) < 1).length;
+  const today = new Date();
+  const trend = Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - offset));
+    const dateKey = date.toISOString().slice(0, 10);
+    return {
+      date: `${date.getMonth() + 1}/${date.getDate()}`,
+      trips: guides.filter((item) => String(item.savedAt || item.updatedAt || '').startsWith(dateKey)).length,
+      content: [...comments, ...photos].filter((item) => String(item.createdAt || '').startsWith(dateKey)).length,
+    };
+  });
+  const cityRanking = cities.map((city) => {
+    const count = allPlaces.filter((place) => place.cityId === city.id).length;
+    return { id: city.id, name: city.name, province: city.province, places: count };
+  }).sort((a, b) => b.places - a.places).slice(0, 6);
+
+  res.json({
+    metrics: {
+      users: users.length,
+      trips: guides.length,
+      cities: cities.length,
+      places: allPlaces.length,
+      pending: pendingComments.length + pendingPhotos.length,
+      syncIssues,
+    },
+    trend,
+    content: { spots: spots.length, hotels: hotels.length, restaurants: restaurants.length },
+    quality: { missingCoordinates, missingImages, priceAnomalies },
+    moderation: { comments: pendingComments.length, photos: pendingPhotos.length },
+    cityRanking,
+    system: [
+      { name: '数据库', status: 'normal' },
+      { name: '图片数据', status: missingImages > 0 ? 'warning' : 'normal' },
+      { name: '地图数据', status: missingCoordinates > 0 ? 'warning' : 'normal' },
+      { name: '同步服务', status: syncIssues > 0 ? 'warning' : 'normal' },
+    ],  });
+});
+
+server.get('/admin/users', requireAuth, requireAdmin, (req, res) => {
+  const search = String(req.query.search || '').trim().toLowerCase();
+  const status = String(req.query.status || 'all');
+  const guides = router.db.get('userGuides').value() || [];
+  const comments = router.db.get('placeComments').value() || [];
+  const photos = router.db.get('visitorPhotos').value() || [];
+  const users = (router.db.get('users').value() || [])
+    .filter((user) => !search || String(user.username || '').toLowerCase().includes(search) || String(user.email || '').toLowerCase().includes(search))
+    .filter((user) => status === 'all' || (user.status || 'active') === status)
+    .map((user) => {
+      const userGuides = guides.filter((record) => record.userId === user.id);
+      return {
+        ...publicUser(user),
+        joinedAt: user.createdAt || user.registeredAt || null,
+        lastLoginAt: user.lastLoginAt || null,
+        tripCount: userGuides.length,
+        footprints: userGuides.reduce((sum, record) => sum + completedFootprints(record), 0),
+        contributions: comments.filter((item) => item.userId === user.id).length + photos.filter((item) => item.userId === user.id).length,
+      };
+    });
+  res.json({ users, total: users.length });
+});
+
+server.patch('/admin/users/:userId', requireAuth, requireAdmin, (req, res) => {
+  const userId = toUserId(req.params.userId);
+  const nextStatus = String(req.body?.status || '');
+  if (!userId || !['active', 'restricted', 'banned'].includes(nextStatus)) {
+    return res.status(400).json({ error: '用户状态无效' });
+  }
+  if (userId === req.authUserId && nextStatus !== 'active') {
+    return res.status(400).json({ error: '不能限制当前管理员账号' });
+  }
+  const userChain = router.db.get('users').find({ id: userId });
+  if (!userChain.value()) return res.status(404).json({ error: '用户不存在' });
+  userChain.assign({ status: nextStatus, statusUpdatedAt: new Date().toISOString() }).write();
+  res.json({ user: publicUser(userChain.value()) });
+});
+
+server.get('/admin/settings', requireAuth, requireAdmin, (_req, res) => {
+  res.json({ settings: getSystemSettings() });
+});
+
+server.patch('/admin/settings', requireAuth, requireAdmin, (req, res) => {
+  const current = getSystemSettings();
+  const allowedBoolean = ['registrationEnabled', 'maintenanceMode', 'autoApproveSafeComments', 'requirePhotoReview'];
+  const next = { ...current };
+  if (req.body?.siteName !== undefined) {
+    const siteName = String(req.body.siteName).replace(/\s+/g, ' ').trim();
+    if (siteName.length < 2 || siteName.length > 40) return res.status(400).json({ error: '站点名称需为 2 至 40 个字符' });
+    next.siteName = siteName;
+  }
+  if (req.body?.siteAnnouncement !== undefined) next.siteAnnouncement = String(req.body.siteAnnouncement).trim().slice(0, 300);
+  allowedBoolean.forEach((key) => {
+    if (typeof req.body?.[key] === 'boolean') next[key] = req.body[key];
+  });
+  if (req.body?.maxUploadSizeMb !== undefined) {
+    const value = Number(req.body.maxUploadSizeMb);
+    if (!Number.isFinite(value) || value < 1 || value > 20) return res.status(400).json({ error: '图片大小限制需为 1 至 20MB' });
+    next.maxUploadSizeMb = value;
+  }
+  if (req.body?.defaultRecommendedDays !== undefined) {
+    const value = Number(req.body.defaultRecommendedDays);
+    if (!Number.isInteger(value) || value < 1 || value > 15) return res.status(400).json({ error: '默认行程天数需为 1 至 15 天' });
+    next.defaultRecommendedDays = value;
+  }
+  if (req.body?.defaultBudgetLevel !== undefined) {
+    const value = String(req.body.defaultBudgetLevel);
+    if (!['budget', 'economy', 'premium', 'luxury'].includes(value)) return res.status(400).json({ error: '默认预算类型无效' });
+    next.defaultBudgetLevel = value;
+  }
+  next.updatedAt = new Date().toISOString();
+  next.updatedBy = req.authUserId;
+  router.db.set('systemSettings', next).write();
+  res.json({ settings: next });
+});
+
+const validateAdminPlace = (input, rowNumber = 1, adminUserId = null) => {
+  const type = String(input?.type || '');
+  const cityId = String(input?.cityId || '');
+  const name = String(input?.name || '').replace(/\s+/g, ' ').trim();
+  const cityExists = (router.db.get('cities').value() || []).some((city) => String(city.id) === cityId);
+  const errors = [];
+  if (!adminPlaceCollections[type]) errors.push('类型必须为 spot、restaurant 或 hotel');
+  if (!cityExists) errors.push('城市不存在');
+  if (name.length < 2 || name.length > 100) errors.push('地点名称需为 2 至 100 个字符');
+  const latitude = input?.latitude === '' || input?.latitude === undefined ? null : Number(input.latitude);
+  const longitude = input?.longitude === '' || input?.longitude === undefined ? null : Number(input.longitude);
+  const price = input?.price === '' || input?.price === undefined ? 0 : Number(input.price);
+  const rating = input?.rating === '' || input?.rating === undefined ? 0 : Number(input.rating);
+  if (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) errors.push('纬度范围应为 -90 至 90');
+  if (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)) errors.push('经度范围应为 -180 至 180');
+  if (!Number.isFinite(price) || price < 0 || price > 10000) errors.push('价格范围应为 0 至 10000');
+  if (!Number.isFinite(rating) || rating < 0 || rating > 5) errors.push('评分范围应为 0 至 5');
+  const images = Array.isArray(input?.images) ? input.images : String(input?.image || '').trim() ? [String(input.image).trim()] : [];
+  if (images.some((url) => !/^https:\/\//i.test(String(url)))) errors.push('图片必须使用 HTTPS 地址');
+  if (errors.length) return { error: `第 ${rowNumber} 行：${errors.join('；')}` };
+  return {
+    place: {
+      cityId,
+      name,
+      type,
+      description: String(input?.description || `${name}的地点资料由管理员维护，出行前请再次核验开放时间与价格。`).trim().slice(0, 1000),
+      images: images.slice(0, 10),
+      rating,
+      ratingSource: rating > 0 ? 'editorial' : 'unrated',
+      price,
+      address: String(input?.address || '').trim().slice(0, 200),
+      hours: String(input?.hours || input?.openingHours || '').trim().slice(0, 100),
+      phone: String(input?.phone || '').trim().slice(0, 50),
+      tags: Array.isArray(input?.tags) ? input.tags.map(String).slice(0, 20) : [],
+      platformTags: [],
+      latitude: latitude ?? 0,
+      longitude: longitude ?? 0,
+      sourceRefs: [{ sourceId: 'editorial', importedAt: new Date().toISOString() }],
+      verificationStatus: 'needs-review',
+      priceStatus: input?.price === '' || input?.price === undefined ? 'unknown' : 'reference',
+      imageStatus: images.length ? 'needs-review' : 'placeholder',
+      adminStatus: input?.adminStatus === 'offline' ? 'offline' : 'active',
+      adminCreatedAt: new Date().toISOString(),
+      adminCreatedBy: adminUserId,
+      ...(type === 'restaurant' ? { cuisine: String(input?.cuisine || '').trim(), signatureDishes: [] } : {}),
+    },
+  };
+};
+
+server.post('/admin/locations', requireAuth, requireAdmin, (req, res) => {
+  const validated = validateAdminPlace(req.body, 1, req.authUserId);
+  if (validated.error) return res.status(400).json({ error: validated.error.replace(/^第 1 行：/, '') });
+  const place = validated.place;
+  const collectionName = adminPlaceCollections[place.type];
+  const duplicate = (router.db.get(collectionName).value() || []).find((item) => item.cityId === place.cityId && String(item.name).toLowerCase() === place.name.toLowerCase());
+  if (duplicate) return res.status(409).json({ error: '该城市已存在同名同类型地点' });
+  place.id = `${place.cityId}-admin-${place.type}-${crypto.randomBytes(6).toString('hex')}`;
+  router.db.get(collectionName).push(place).write();
+  res.status(201).json({ place });
+});
+
+server.post('/admin/locations/bulk', requireAuth, requireAdmin, (req, res) => {
+  const rows = Array.isArray(req.body?.items) ? req.body.items : [];
+  const mode = req.body?.mode === 'update' ? 'update' : 'skip';
+  if (!rows.length) return res.status(400).json({ error: '没有可导入的数据' });
+  if (rows.length > 500) return res.status(400).json({ error: '单次最多导入 500 条地点' });
+  const errors = [];
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+  rows.forEach((row, index) => {
+    const validated = validateAdminPlace(row, index + 1, req.authUserId);
+    if (validated.error) { errors.push(validated.error); return; }
+    const place = validated.place;
+    const collectionName = adminPlaceCollections[place.type];
+    const collection = router.db.get(collectionName);
+    const duplicate = (collection.value() || []).find((item) => item.cityId === place.cityId && String(item.name).toLowerCase() === place.name.toLowerCase());
+    if (duplicate && mode === 'skip') { skipped += 1; return; }
+    if (duplicate) {
+      collection.find({ id: duplicate.id }).assign({ ...place, id: duplicate.id, adminUpdatedAt: new Date().toISOString() }).write();
+      updated += 1;
+    } else {
+      place.id = `${place.cityId}-admin-${place.type}-${crypto.randomBytes(6).toString('hex')}`;
+      collection.push(place).write();
+      created += 1;
+    }
+  });
+  res.json({ created, updated, skipped, failed: errors.length, errors: errors.slice(0, 50) });
+});
+
+server.get('/admin/locations', requireAuth, requireAdmin, (req, res) => {
+  const cityId = String(req.query.cityId || '');
+  const selectedType = String(req.query.type || 'all');
+  const search = String(req.query.search || '').trim().toLowerCase();
+  const cities = router.db.get('cities').value() || [];
+  const comments = router.db.get('placeComments').value() || [];
+  const photos = router.db.get('visitorPhotos').value() || [];
+  const types = selectedType === 'all' ? Object.keys(adminPlaceCollections) : [selectedType];
+  const places = types.flatMap((type) => {
+    const collectionName = adminPlaceCollections[type];
+    if (!collectionName) return [];
+    return (router.db.get(collectionName).value() || []).map((place) => ({ ...place, type }));
+  }).filter((place) => !cityId || place.cityId === cityId)
+    .filter((place) => !search || String(place.name || '').toLowerCase().includes(search) || String(place.address || '').toLowerCase().includes(search))
+    .map((place) => ({
+      ...place,
+      image: place.image || place.images?.[0] || '',
+      commentCount: comments.filter((item) => item.poiId === place.id).length,
+      photoCount: photos.filter((item) => item.poiId === place.id).length + (place.images?.length || 0),
+      qualityScore: Math.max(0, 100 - (!place.latitude || !place.longitude ? 30 : 0) - (!(place.image || place.images?.[0]) ? 30 : 0) - (place.price === undefined ? 20 : 0) - (!place.address ? 20 : 0)),
+      adminStatus: place.adminStatus || 'active',
+    }));
+  const cityStats = cities.map((city) => ({
+    ...city,
+    counts: Object.fromEntries(Object.entries(adminPlaceCollections).map(([type, collectionName]) => [type, (router.db.get(collectionName).value() || []).filter((place) => place.cityId === city.id).length])),
+  }));
+  res.json({ cities: cityStats, places: places.slice(0, 250), total: places.length });
+});
+
+server.patch('/admin/locations/:type/:placeId', requireAuth, requireAdmin, (req, res) => {
+  const collectionName = adminPlaceCollections[String(req.params.type || '')];
+  if (!collectionName) return res.status(400).json({ error: '地点类型无效' });
+  const placeId = decodeURIComponent(req.params.placeId);
+  const chain = router.db.get(collectionName).find({ id: placeId });
+  if (!chain.value()) return res.status(404).json({ error: '地点不存在' });
+  const allowed = ['name', 'description', 'address', 'price', 'rating', 'latitude', 'longitude', 'hours', 'openingHours', 'phone', 'images', 'adminStatus', 'imageStatus', 'verificationStatus'];
+  const changes = {};
+  allowed.forEach((key) => {
+    if (req.body?.[key] !== undefined) changes[key] = req.body[key];
+  });
+  changes.adminUpdatedAt = new Date().toISOString();
+  chain.assign(changes).write();
+  res.json({ place: { ...chain.value(), type: req.params.type } });
+});
+
+server.get('/admin/moderation', requireAuth, requireAdmin, (req, res) => {
+  const status = String(req.query.status || 'pending');
+  const comments = (router.db.get('placeComments').value() || []).map((item) => ({
+    ...item,
+    kind: 'comment',
+    moderationStatus: item.moderationStatus || 'pending',
+    place: resolvePlace(item.poiId),
+  }));
+  const photos = (router.db.get('visitorPhotos').value() || []).map((item) => ({
+    ...item,
+    kind: 'photo',
+    moderationStatus: item.moderationStatus || 'pending',
+    place: resolvePlace(item.poiId),
+  }));
+  const items = [...comments, ...photos]
+    .filter((item) => status === 'all' || item.moderationStatus === status)
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  res.json({ items, total: items.length });
+});
+
+server.patch('/admin/moderation/:kind/:itemId', requireAuth, requireAdmin, (req, res) => {
+  const kind = String(req.params.kind || '');
+  const collectionName = kind === 'comment' ? 'placeComments' : kind === 'photo' ? 'visitorPhotos' : null;
+  const action = String(req.body?.action || '');
+  if (!collectionName || !['approve', 'reject', 'block'].includes(action)) {
+    return res.status(400).json({ error: '审核操作无效' });
+  }
+  const itemId = decodeURIComponent(req.params.itemId);
+  const chain = router.db.get(collectionName).find({ id: itemId });
+  if (!chain.value()) return res.status(404).json({ error: '审核内容不存在' });
+  const moderationStatus = action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'blocked';
+  chain.assign({
+    moderationStatus,
+    moderationMethod: 'manual',
+    moderatedAt: new Date().toISOString(),
+    moderatedBy: req.authUserId,
+  }).write();
+  res.json({ item: { ...chain.value(), kind } });
+});
+
 server.post('/auth/reset-password', (req, res) => {
   const token = String(req.body?.token || '');
   const newPassword = String(req.body?.newPassword || '');
@@ -657,11 +1157,17 @@ server.post('/auth/reset-password', (req, res) => {
 });
 
 server.post('/auth/register', (req, res) => {
+  if (getSystemSettings().registrationEnabled === false) {
+    return res.status(403).json({ error: '当前已暂停新用户注册' });
+  }
   const username = String(req.body?.username || '').replace(/\s+/g, ' ').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
   if (username.length < 2 || username.length > 40) {
     return res.status(400).json({ error: '用户名需为 2 至 40 个字符' });
+  }
+  if (username.toLowerCase() === 'admin') {
+    return res.status(400).json({ error: '该用户名为系统保留账号' });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: '请输入有效邮箱地址' });
@@ -686,11 +1192,36 @@ server.post('/auth/register', (req, res) => {
     username,
     email,
     avatar: String(req.body?.avatar || '🐼').slice(0, 100),
+    role: configuredAdminEmails.has(email) ? 'admin' : 'user',
+    status: 'active',
+    createdAt: new Date().toISOString(),
     ...hashPassword(password),
   };
   users.push(user).write();
   setSessionCookie(res, user.id);
   res.status(201).json({ user: publicUser(user) });
+});
+
+server.post('/auth/admin-login', (req, res) => {
+  const identity = String(req.body?.identity || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const userChain = router.db.get('users').find(
+    (candidate) => String(candidate.username || '').toLowerCase() === identity || String(candidate.email || '').toLowerCase() === identity
+  );
+  const user = userChain.value();
+  if (!user || !verifyPassword(user, password)) return res.status(401).json({ error: '管理员账号或密码错误' });
+  if (user.role !== 'admin' && String(user.username || '').toLowerCase() !== 'admin') return res.status(403).json({ error: '该账号没有管理员权限' });
+  if (user.status === 'banned') return res.status(403).json({ error: '该管理员账号已被停用' });
+  if (!user.passwordHash) {
+    const migrated = { ...hashPassword(password) };
+    userChain.assign(migrated).write();
+    Object.assign(user, migrated);
+    delete user.password;
+  }
+  const lastLoginAt = new Date().toISOString();
+  userChain.assign({ lastLoginAt }).write();
+  setSessionCookie(res, user.id);
+  res.json({ user: publicUser({ ...user, lastLoginAt }) });
 });
 
 server.post('/auth/login', (req, res) => {
@@ -705,6 +1236,12 @@ server.post('/auth/login', (req, res) => {
   if (!user || !verifyPassword(user, password)) {
     return res.status(401).json({ error: '用户名、邮箱或密码错误' });
   }
+  if (user.role === 'admin' || String(user.username || '').toLowerCase() === 'admin') {
+    return res.status(403).json({ error: '管理员账号请使用“管理员登录”入口' });
+  }
+  if (user.status === 'banned') {
+    return res.status(403).json({ error: '该账号已被停用，请联系管理员' });
+  }
 
   if (!user.passwordHash) {
     const migrated = { ...hashPassword(password) };
@@ -712,8 +1249,10 @@ server.post('/auth/login', (req, res) => {
     Object.assign(user, migrated);
     delete user.password;
   }
+  const lastLoginAt = new Date().toISOString();
+  userChain.assign({ lastLoginAt }).write();
   setSessionCookie(res, user.id);
-  res.json({ user: publicUser(user) });
+  res.json({ user: publicUser({ ...user, lastLoginAt }) });
 });
 
 server.post('/auth/logout', (_req, res) => {
@@ -755,11 +1294,12 @@ server.patch('/auth/profile', requireAuth, (req, res) => {
 server.patch('/auth/password', requireAuth, (req, res) => {
   const oldPassword = String(req.body?.oldPassword || '');
   const newPassword = String(req.body?.newPassword || '');
+  const minimumLength = req.authUser?.role === 'admin' ? 8 : 6;
   if (!verifyPassword(req.authUser, oldPassword)) {
     return res.status(400).json({ error: '旧密码错误' });
   }
-  if (newPassword.length < 6 || newPassword.length > 128) {
-    return res.status(400).json({ error: '新密码需为 6 至 128 个字符' });
+  if (newPassword.length < minimumLength || newPassword.length > 128) {
+    return res.status(400).json({ error: `新密码需为 ${minimumLength} 至 128 个字符` });
   }
   if (oldPassword === newPassword) {
     return res.status(400).json({ error: '新密码不能与旧密码相同' });
@@ -783,7 +1323,8 @@ server.get('/visitor-photos', (req, res) => {
     .sortBy('createdAt')
     .reverse()
     .take(50)
-    .value();
+    .value()
+    .filter((photo) => !['rejected', 'blocked'].includes(photo.moderationStatus));
   res.json(photos);
 });
 
@@ -796,7 +1337,8 @@ server.post('/visitor-photos', requireAuth, (req, res) => {
   if (!userId || !poiId || !username || !validImage) {
     return res.status(400).json({ error: '上传内容不完整或图片格式不受支持' });
   }
-  if (imageData.length > 1_500_000) {
+  const maxUploadBytes = Math.max(1, Number(getSystemSettings().maxUploadSizeMb) || 5) * 1024 * 1024;
+  if (imageData.length > Math.ceil(maxUploadBytes * 4 / 3) + 200) {
     return res.status(413).json({ error: '图片过大，请压缩后再上传' });
   }
 
@@ -822,6 +1364,8 @@ server.post('/visitor-photos', requireAuth, (req, res) => {
     username: user.username || username,
     userAvatar: rawAvatar.length <= 100 ? rawAvatar : '',
     imageData,
+    moderationStatus: getSystemSettings().requirePhotoReview === false ? 'approved' : 'pending',
+    moderationMethod: getSystemSettings().requirePhotoReview === false ? 'automatic' : 'manual-review',
     createdAt,
   };
   collection.push(photo).write();
@@ -851,7 +1395,8 @@ server.get('/place-comments', (req, res) => {
     .sortBy('createdAt')
     .reverse()
     .take(100)
-    .value();
+    .value()
+    .filter((comment) => (comment.moderationStatus || 'approved') === 'approved');
   res.json(comments);
 });
 
@@ -879,6 +1424,9 @@ server.post('/place-comments', requireAuth, (req, res) => {
     return res.status(409).json({ error: '你在该地点发表的评论已达到上限' });
   }
   const rawAvatar = String(user.avatar || '');
+  const moderation = getSystemSettings().autoApproveSafeComments === false
+    ? { moderationStatus: 'pending', moderationMethod: 'manual-review', riskScore: 0, riskLevel: 'uncertain', moderationReasons: ['系统设置为全部人工审核'], moderatedAt: null }
+    : assessCommentRisk(content);
   const comment = {
     id: `place-comment-${userId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     poiId,
@@ -887,6 +1435,7 @@ server.post('/place-comments', requireAuth, (req, res) => {
     userAvatar: rawAvatar.length <= 100 ? rawAvatar : '',
     rating,
     content,
+    ...moderation,
     createdAt: new Date().toISOString(),
   };
   collection.push(comment).write();
