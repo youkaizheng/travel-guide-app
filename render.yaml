@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: travel-guide-app-free
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3001
+      - key: APP_SECRET
+        generateValue: true
+      - key: ADMIN_EMAILS
+        value: admin@example.com
+      - key: GUIDE_CRAWL_NETWORK
+        value: "0"
+      - key: GUIDE_CRAWL_DELAY_MS
+        value: "800"
