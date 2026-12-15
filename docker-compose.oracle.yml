@@ -1,0 +1,18 @@
+services:
+  travel-guide:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      PORT: 3001
+      DB_FILE: /data/db.json
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@example.com}
+    volumes:
+      - travel-guide-data:/data
+
+volumes:
+  travel-guide-data:
