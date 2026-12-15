@@ -337,6 +337,26 @@ const hashPassword = (password, salt = crypto.randomBytes(16).toString('hex')) =
   passwordHash: crypto.scryptSync(password, salt, 64).toString('hex'),
 });
 
+const bootstrapAdminCredentials = () => {
+  const username = String(process.env.ADMIN_BOOTSTRAP_USERNAME || '').trim();
+  const password = String(process.env.ADMIN_BOOTSTRAP_PASSWORD || '');
+  if (!username || password.length < 8) return;
+  const users = router.db.get('users');
+  const existing = users.find((user) => user.role === 'admin') ||
+    users.find((user) => String(user.username || '').toLowerCase() === username.toLowerCase());
+  if (!existing.value()) return;
+  existing.assign({
+    username,
+    role: 'admin',
+    status: 'active',
+    ...hashPassword(password),
+    credentialsUpdatedAt: new Date().toISOString(),
+  }).unset('password').write();
+  console.log(`[sync-server] Bootstrapped administrator account: ${username}`);
+};
+
+bootstrapAdminCredentials();
+
 const verifyPassword = (user, password) => {
   if (user.passwordHash && user.passwordSalt) {
     const expected = Buffer.from(user.passwordHash, 'hex');
