@@ -344,7 +344,22 @@ const bootstrapAdminCredentials = () => {
   const users = router.db.get('users');
   const existing = users.find((user) => user.role === 'admin') ||
     users.find((user) => String(user.username || '').toLowerCase() === username.toLowerCase());
-  if (!existing.value()) return;
+  if (!existing.value()) {
+    const ids = users.value().map((user) => Number(user.id)).filter(Number.isInteger);
+    users.push({
+      id: ids.length ? Math.max(...ids) + 1 : 1,
+      username,
+      email: `${username}@admin.local`,
+      avatar: '🛡️',
+      role: 'admin',
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      credentialsUpdatedAt: new Date().toISOString(),
+      ...hashPassword(password),
+    }).write();
+    console.log(`[sync-server] Bootstrapped new administrator account: ${username}`);
+    return;
+  }
   existing.assign({
     username,
     role: 'admin',
